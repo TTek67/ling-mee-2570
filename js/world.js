@@ -1,9 +1,9 @@
-import { thaiParts } from './clock.js';
+import { thaiParts } from './clock.js?v=2';
 export const W = 3200, WB = 2600, H = 1080, YMIN = 768, YMAX = 836;
 export const STATIONS = [
-  { id: 'grill', x: 2020, time: '18:00', name: 'หมูกระทะ', icon: 'done', line: 'ย่างแล้วป้อนกัน ระวังไหม้' },
-  { id: 'tuk', x: 1500, time: '19:30', name: 'ซิ่งตุ๊กตุ๊ก', icon: 'tuk', line: 'คนหนึ่งขับ อีกคนบีบแตร' },
-  { id: 'quiz', x: 1000, time: '20:15', name: 'ใจตรงกัน', icon: 'heart', line: 'ตอบให้เหมือนกันให้ได้มากที่สุด' },
+  { id: 'paint', x: 2020, time: '18:00', name: 'ระบายสีตุ๊กตา', icon: 'icoPaint', line: 'ลงสีตุ๊กตาปูนปั้นตัวเดียวกันสดๆ' },
+  { id: 'boat', x: 1500, time: '19:30', name: 'พายเรือชมวิว', icon: 'icoBoat', line: 'พายให้ตรงจังหวะ เก็บโปสการ์ดหกที่' },
+  { id: 'tot', x: 1000, time: '20:15', name: 'This or That', go: 'เล่น This or That', icon: 'icoTot', line: 'เลือกพร้อมกัน แล้วสลับกันทายใจ' },
   { id: 'lantern', x: 600, time: '21:00', name: 'ลอยโคม', icon: 'lantern', line: 'เขียนคำอธิษฐานให้กันแล้วปล่อยพร้อมกัน' },
   { id: 'photo', x: 2520, time: '22:30', name: 'ถ่ายรูปคู่', icon: 'bg1', line: 'สี่ท่า สี่ช็อต เก็บไว้ดูปีหน้า' },
   { id: 'fire', x: 2940, time: '00:00', name: 'จุดพลุ', icon: 'rocket', line: 'แตะท้องฟ้าแล้วพลุจะขึ้นทั้งสองจอ' },
@@ -12,10 +12,12 @@ export const POSE = { idle: 0, blink: 1, walk1: 2, walk2: 3, wave: 4, joy: 5, ho
 export const NAME = { monkey: 'ลิง', bear: 'หมี' }, COLOR = { monkey: '#e8483f', bear: '#1b8f7f' };
 export const img = {};
 const LAYERS = ['back', 'ground', 'front', 'wave1', 'wave2', 'wave3', 'cloudA', 'cloudB', 'boat'];
-const SPRITES = ['monkey', 'bear', 'sun', 'moon', 'lantern', 'tuk', 'cone', 'dog', 'pigeon1', 'pigeon2', 'mango', 'garland', 'coconut', 'raw', 'done', 'burnt', 'pan', 'rocket', 'heart', 'bg0', 'bg1', 'bg2'];
-export function load(onProgress) {
-  const names = [...LAYERS.flatMap(n => [`${n}-day`, `${n}-night`]), ...SPRITES]; let k = 0;
-  return Promise.all(names.map(n => new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[n] = i; onProgress(++k / names.length); ok(); }; i.onerror = () => no(new Error('โหลดภาพไม่สำเร็จ: ' + n)); i.src = `assets/${n}.webp`; })));
+const SPRITES = ['monkey', 'bear', 'sun', 'moon', 'lantern', 'rocket', 'heart', 'bg0', 'bg1', 'bg2'];
+const LATER = ['fig0', 'fig1', 'fig2'].flatMap(n => [n, n + 'l', n + 'm']).concat(['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'gHill', 'gBank', 'gWater', 'gShine', 'gTree1', 'gTree2', 'gFern', 'sampanB', 'sampanF', 'paddle', 'icons']); // fetched after the scene is up
+export const loadGames = () => load(() => {}, LATER).catch(() => setTimeout(loadGames, 3000));
+export function load(onProgress, names = [...LAYERS.flatMap(n => [`${n}-day`, `${n}-night`]), ...SPRITES]) {
+  let k = 0;
+  return Promise.all(names.map(n => new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[n] = i; onProgress(++k / names.length); ok(); }; i.onerror = () => no(new Error('โหลดภาพไม่สำเร็จ: ' + n)); i.src = `assets/${n}.webp${n.startsWith('ground') ? '?v=2' : ''}`; })));
 }
 const smooth = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export function nightness() { const m = thaiParts().min; return m > 720 ? smooth(1070, 1130, m) : 1 - smooth(350, 400, m); } // dusk 17:50-18:50, dawn 05:50-06:40
@@ -64,7 +66,7 @@ export class World {
     this.layer(c, n, 'front', 0, 780, W, 300);
   }
   mark(c, s, t) {
-    const [dx, y] = { grill: [0, 372], tuk: [0, 430], quiz: [168, 452], lantern: [0, 560], photo: [0, 330], fire: [0, 420] }[s.id]; c.save(); c.translate(s.x + dx, y + Math.sin(t * 3) * 7); c.shadowColor = 'rgba(16,26,52,.45)'; c.shadowBlur = 8 * this.s; c.shadowOffsetY = 5 * this.s;
+    const [dx, y] = { paint: [0, 366], boat: [0, 396], tot: [168, 452], lantern: [0, 560], photo: [0, 330], fire: [0, 420] }[s.id]; c.save(); c.translate(s.x + dx, y + Math.sin(t * 3) * 7); c.shadowColor = 'rgba(16,26,52,.45)'; c.shadowBlur = 8 * this.s; c.shadowOffsetY = 5 * this.s;
     c.fillStyle = '#fffdf6'; c.beginPath(); c.ellipse(0, 0, 40, 38, 0, 0, 7); c.moveTo(-16, 32); c.lineTo(-2, 58); c.lineTo(12, 34); c.fill(); c.shadowColor = 'transparent'; c.fillStyle = '#e8372f'; c.beginPath(); c.moveTo(-8, -24); c.lineTo(9, -25); c.lineTo(4, 7); c.lineTo(-4, 7); c.fill(); c.beginPath(); c.arc(0, 18, 6.5, 0, 7); c.fill(); c.restore();
   }
   char(c, ch, t) {

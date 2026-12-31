@@ -11,7 +11,7 @@ let tab; for (let i = 0; i < 60 && !tab; i++) { await wait(250); try { tab = (aw
 const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
 let id = 0; const pend = new Map(); ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { pend.get(m.id)(m); pend.delete(m.id); } };
 const cdp = (method, params = {}) => new Promise((ok, no) => { pend.set(++id, m => m.error ? no(new Error(m.error.message)) : ok(m.result)); ws.send(JSON.stringify({ id, method, params })); });
-const run = async x => { const r = await cdp('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || 'eval'); return r.result.value; };
+const errors = []; const run = async x => { const r = await cdp('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || 'eval'); return r.result.value; };
 for (const mode of ['day', 'night']) {
   await cdp('Page.navigate', { url: pathToFileURL(join(here, 'art.html')).href + '?m=' + mode }); await wait(1500);
   await run(`Promise.all(['700 30px Mali','600 30px Mitr'].map(f=>document.fonts.load(f,'กขA')))`);
@@ -22,7 +22,7 @@ for (const mode of ['day', 'night']) {
     await run('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
     const { data } = await cdp('Page.captureScreenshot', { format: 'png' }), png = join(tmp, 'x.png'); writeFileSync(png, Buffer.from(data, 'base64'));
     const shared = !['back','ground','front','wave1','wave2','wave3','cloudA','cloudB','boat'].includes(n);
-    execFileSync('cwebp', ['-quiet', '-q', '80', '-alpha_q', '90', '-m', '6', png, '-o', join(out, (shared ? n : `${n}-${mode}`) + '.webp')]);
+    execFileSync('cwebp', [...(s.lossless ? ['-quiet', '-lossless', '-exact'] : ['-quiet', '-q', '80', '-alpha_q', '90', '-m', '6']), png, '-o', join(out, (shared ? n : `${n}-${mode}`) + '.webp')]);
   }
 }
 ws.close(); chrome.kill(); await wait(400); rmSync(tmp, { recursive: true, force: true });

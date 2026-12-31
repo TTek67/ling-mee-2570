@@ -1,9 +1,10 @@
-import { TARGET, now, thai, thaiParts, pad, syncClock, rehearsal } from './clock.js';
-import { Net } from './net.js';
-import { sfx, unlock, toggle, soundOn } from './sfx.js';
-import { World, STATIONS, NAME, W, YMIN, YMAX, load } from './world.js';
-import { Fireworks } from './fireworks.js';
-import { Games, h, doll } from './games.js';
+import { TARGET, now, thai, thaiParts, pad, syncClock, rehearsal } from './clock.js?v=2';
+import { Net } from './net.js?v=2';
+import { sfx, unlock, toggle, soundOn } from './sfx.js?v=2';
+import { World, STATIONS, NAME, W, YMIN, YMAX, load, loadGames } from './world.js?v=2';
+import { Fireworks } from './fireworks.js?v=2';
+import { Games } from './games.js?v=2';
+import { h, doll } from './ui.js?v=2';
 
 const $ = id => document.getElementById(id), rid = (n = 6) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('lm70.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('lm70.' + k, JSON.stringify(v)); } catch {} } };
@@ -42,11 +43,12 @@ function onMessage(m) {
   if (m.k === 'x') { goneSid = m.i; goneAt = performance.now(); if (!was) return; p.on = false; p.s = { ...p.s, g: null, hold: 0 }; toast(`${NAME[app.other]}ออกไปแล้ว`); return; }
   if (!was) { p.on = true; toast(`${NAME[app.other]}มาแล้ว!`); sfx.chime(); app.push(); }
   if (m.k === 'p') return place(m.d);
+  if (m.k === 'o') return games.onOps(m.d);
   const old = p.s, s = p.s = m.d; p.away = !!s.away; place(s.pos); if (!was) Object.assign(you, { x: you.tx, y: you.ty });
   if (s.em && s.em.k !== old.em?.k && (was || now() - s.em.t < 4000)) emote(you, s.em.a);
   if (s.say && s.say.k !== old.say?.k && was) speak('bubPeer', s.say.t);
   if (s.hold && !old.hold && !app.slice.hold) toast(`${NAME[app.other]}ขอจับมือ`, ['จับมือ', () => act('hold')]);
-  if (s.g && s.g.id !== old.g?.id && !app.slice.g) { const st = STATIONS.find(x => x.id === s.g.id); if (st) toast(`${NAME[app.other]}ชวนเล่น${st.name}`, ['ไปเลย', () => walkTo(st, true)], 20000); }
+  if (s.g && s.g.id !== old.g?.id && !app.slice.g) { const st = STATIONS.find(x => x.id === s.g.id); if (st) toast(`${NAME[app.other]}ชวน${st.go || st.name}`, ['ไปเลย', () => walkTo(st, true)], 20000); }
   if (JSON.stringify(s.lan) !== JSON.stringify(old.lan)) keep();
   for (const f of s.fw || []) if (!seenFw.has(f.k)) { seenFw.add(f.k); if (was) setTimeout(() => fire.launch(f.u, f.v, f.c, f.r), f.d || 0); }
 }
@@ -76,7 +78,7 @@ function walkTo(st, open) { $('cards').classList.remove('open'); if (app.slice.g
 function enter(st) {
   if (st.id === 'fire') { if (thai() < TARGET) return toast('ชุดนี้เก็บไว้จุดตอน 00:00 พร้อมกันนะ'); for (let i = 0; i < 6; i++) launch(.12 + Math.random() * .76, .1 + Math.random() * .45, i, 1.2, i * 260); return; }
   if (TARGET - thai() > 0 && TARGET - thai() < 20000) return toast('ใกล้เที่ยงคืนแล้ว อยู่ด้วยกันตรงนี้ก่อน');
-  app.slice.hold = 0; games.open(st.id);
+  document.querySelectorAll('.toast .btn').forEach(b => b.parentNode.remove()); app.slice.hold = 0; games.open(st.id);
 }
 function launch(u, v, c, r = 1, d = 0) { const f = { k: rid(), u: +u.toFixed(3), v: +v.toFixed(3), c, r, d }; seenFw.add(f.k); app.slice.fw = [...app.slice.fw, f].slice(-10); setTimeout(() => fire.launch(f.u, f.v, c, r), d); app.push(); }
 
@@ -104,13 +106,13 @@ const cards = STATIONS.map(s => { const b = h('button', { class: 'card', title: 
 
 /* ---------- time ---------- */
 const mins = s => { const [a, b] = s.split(':').map(Number); return a * 60 + b || 1440; };
-let hot = 'grill', hudT = 0, bigN = -1;
+let hot = STATIONS[0].id, hudT = 0, bigN = -1;
 function hud() {
   const rem = TARGET - thai(), p = thaiParts(), post = rem <= 0, o = NAME[app.other], pr = app.peer;
   if (!post) { const s = Math.ceil(rem / 1000); $('fh').textContent = pad(Math.floor(s / 3600)); $('fm').textContent = pad(Math.floor(s / 60) % 60); $('fs').textContent = pad(s % 60); } else { $('signTitle').textContent = 'สวัสดีปีใหม่ 2570'; $('sign').classList.add('ny'); }
   $('clock').textContent = `${rehearsal ? 'ซ้อม ' : ''}กรุงเทพฯ ${pad(p.h)}:${pad(p.m)} น.`;
-  const cur = post ? 'fire' : STATIONS.filter(s => mins(s.time) <= p.min).at(-1)?.id || 'grill';
-  if (cur !== hot && !post) { const s = STATIONS.find(x => x.id === cur); toast(`${s.time} น. ถึงเวลา${s.name}`, ['ไปเลย', () => walkTo(s, true)], 15000); sfx.chime(); } hot = cur;
+  const cur = post ? 'fire' : STATIONS.filter(s => mins(s.time) <= p.min).at(-1)?.id || STATIONS[0].id;
+  if (cur !== hot && !post) { const s = STATIONS.find(x => x.id === cur); toast(`${s.time} น. ถึงเวลา${s.go || s.name}`, ['ไปเลย', () => walkTo(s, true)], 15000); sfx.chime(); } hot = cur;
   STATIONS.forEach((s, i) => { cards[i].classList.toggle('now', s.id === hot); cards[i].classList.toggle('done', !!app.slice.done[s.id]); });
   const silent = performance.now() - pr.last; if (pr.on && silent > (pr.away ? 30000 : 7000)) { pr.on = false; pr.s = { ...pr.s, g: null, hold: 0 }; toast(`สัญญาณ${o}หายไป กำลังรอต่อใหม่`); }
   $('dot').className = pr.on ? pr.away ? 'away' : 'on' : ''; $('whoText').textContent = !net.up ? 'กำลังเชื่อมต่อ' : pr.on ? pr.away ? `${o}สลับแอปอยู่` : `${o}ออนไลน์` : `${o}ยังไม่มา`; $('share').hidden = pr.on;
@@ -151,7 +153,7 @@ function frame(ms) {
   if (both) { const side = you.x >= me.x ? 1 : -1; if (app.role === 'bear' && !goal && Math.abs(Math.abs(me.x - you.x) - 190) > 12) goal = { x: Math.max(80, Math.min(W - 80, you.x - side * 190)), y: you.y, face: side }; if (!me.walking) me.dir = side; if (!you.walking) you.dir = -side; if (!me.walking && Math.abs(me.x - you.x) < 230 && t - hearts > 1.1) { hearts = t; world.burst('heart', (me.x + you.x) / 2, me.y - 150, 2); } }
   for (const [ch, on] of [[me, app.slice.hold], [you, app.peer.s.hold]]) if (on && !ch.walking && (!ch.pose || ch.pose === 'hold')) { ch.pose = 'hold'; ch.until = performance.now() + 120; }
   near = app.slice.g ? null : STATIONS.map(s => [Math.abs(s.x - me.x), s]).filter(a => a[0] < 165).sort((a, b) => a[0] - b[0])[0]?.[1] || null;
-  const pb = $('prompt'), on = near && !goal && $('chat').hidden && Math.abs(TARGET - thai()) > 20000; pb.hidden = !on; if (on) { const s = near.id === 'fire' && thai() < TARGET ? 'จุดพลุได้ตอน 00:00' : near.id === 'fire' ? 'จุดพลุชุดใหญ่' : `เล่น${near.name}`; if (pb.textContent !== s) pb.textContent = s; }
+  const pb = $('prompt'), on = near && !goal && $('chat').hidden && Math.abs(TARGET - thai()) > 20000; pb.hidden = !on; if (on) { const s = near.id === 'fire' && thai() < TARGET ? 'จุดพลุได้ตอน 00:00' : near.id === 'fire' ? 'จุดพลุชุดใหญ่' : near.go || near.name; if (pb.textContent !== s) pb.textContent = s; }
   lampsSync(); midnight(dt);
   // keep both in frame when they are close
   world.follow(app.peer.on && Math.abs(me.x - you.x) < world.vw * .72 ? (me.x + you.x) / 2 : me.x, dt); if (ms - hudT > 200) { hudT = ms; hud(); } games.tick();
@@ -167,7 +169,7 @@ const roleB = ['monkey', 'bear'].map(r => { const b = h('button', { class: 'role
 function paintRoles() { const busy = r => present[r] && performance.now() - present[r].t < 4000; if (!touched && busy(choice) && !busy(choice === 'monkey' ? 'bear' : 'monkey')) choice = choice === 'monkey' ? 'bear' : 'monkey'; ['monkey', 'bear'].forEach((r, i) => { roleB[i].setAttribute('aria-checked', String(r === choice)); roleB[i].lastChild.textContent = busy(r) ? 'รออยู่ในฉากแล้ว' : ''; }); }
 if (invited) $('landText').textContent = `${NAME[choice === 'monkey' ? 'bear' : 'monkey']}ชวนคุณมาเคาน์ดาวน์ริมเจ้าพระยา`; paintRoles(); const watch = setInterval(paintRoles, 1500);
 function setRole(r) { app.role = r; net.prepareBye(r); store.set('role.' + room, r); const x = r === 'monkey' ? 860 : 1080; me = mk(r, x); you = mk(app.other, r === 'monkey' ? 1080 : 860); if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
-$('go').onclick = () => { unlock(); clearInterval(watch); setRole(choice); app.joined = true; $('landing').hidden = true; $('hud').hidden = false; world.follow(me.x, 1, true); const m = thaiParts().min; hot = STATIONS.filter(s => mins(s.time) <= m).at(-1)?.id || 'grill'; if (thai() >= TARGET) hot = 'fire'; hud(); sendFull(); sfx.good(); document.activeElement?.blur?.(); };
+$('go').onclick = () => { unlock(); clearInterval(watch); setRole(choice); app.joined = true; $('landing').hidden = true; $('hud').hidden = false; world.follow(me.x, 1, true); const m = thaiParts().min; hot = STATIONS.filter(s => mins(s.time) <= m).at(-1)?.id || STATIONS[0].id; if (thai() >= TARGET) hot = 'fire'; hud(); sendFull(); sfx.good(); document.activeElement?.blur?.(); };
 net.start().catch(() => toast('เบราว์เซอร์นี้เชื่อมต่อออนไลน์ไม่ได้ ลองเปิดด้วย Chrome หรือ Safari', null, 20000)); syncClock();
-Promise.all([load(p => { $('go').textContent = `กำลังพับกระดาษ ${Math.round(p * 100)}%`; }), document.fonts?.load("700 25px Mali", 'ลิง').catch(() => {})]).then(() => { $('go').disabled = false; $('go').textContent = 'เข้าไปข้างใน'; requestAnimationFrame(frame); }).catch(e => { $('go').textContent = 'โหลดไม่สำเร็จ ลองรีเฟรช'; console.error(e); });
+Promise.all([load(p => { $('go').textContent = `กำลังพับกระดาษ ${Math.round(p * 100)}%`; }), document.fonts?.load("700 25px Mali", 'ลิง').catch(() => {})]).then(() => { $('go').disabled = false; $('go').textContent = 'เข้าไปข้างใน'; requestAnimationFrame(frame); loadGames(); }).catch(e => { $('go').textContent = 'โหลดไม่สำเร็จ ลองรีเฟรช'; console.error(e); });
 if (rehearsal) window.__app = { app, world, games, fire, net, get me() { return me; }, get you() { return you; }, walkTo, act, enter };

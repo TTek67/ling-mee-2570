@@ -6,8 +6,8 @@ function tone(f, t = 0, d = .15, type = 'triangle', v = .3, f2) { if (!ac || !on
 function noise(t, d, freq, v, q = .7) { if (!ac || !on) return; const n = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), c = b.getChannelData(0); for (let i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; g.gain.value = v; s.connect(f).connect(g).connect(master); s.start(ac.currentTime + t); }
 export const sfx = {
   pop: () => tone(520, 0, .1, 'triangle', .25, 780), step: () => noise(0, .05, 900, .12), jump: () => tone(300, 0, .18, 'triangle', .22, 620), tick: () => tone(880, 0, .07, 'square', .08),
-  good: () => [660, 880, 1175].forEach((f, i) => tone(f, i * .07, .16, 'triangle', .22)), bad: () => tone(220, 0, .22, 'sawtooth', .12, 120), sizzle: () => noise(0, .45, 5200, .16, .4), munch: () => [0, .09].forEach(t => noise(t, .06, 1400, .3)),
-  honk: () => { tone(392, 0, .22, 'square', .11); tone(494, 0, .22, 'square', .1); }, chime: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .11, .4, 'sine', .2)), shutter: () => { noise(0, .05, 3000, .4); noise(.09, .06, 2000, .3); },
+  good: () => [660, 880, 1175].forEach((f, i) => tone(f, i * .07, .16, 'triangle', .22)), bad: () => tone(220, 0, .22, 'sawtooth', .12, 120), brush: () => noise(0, .09, 2600, .09, .5), splash: () => { noise(0, .22, 620, .3, .8); noise(.07, .26, 1700, .1, .6); },
+  chime: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .11, .4, 'sine', .2)), shutter: () => { noise(0, .05, 3000, .4); noise(.09, .06, 2000, .3); },
   heart: () => [659, 831].forEach((f, i) => tone(f, i * .1, .22, 'sine', .22)), whoosh: () => tone(300, 0, .8, 'sine', .07, 1300), boom: () => { noise(0, .9, 160, .9, .5); noise(.05, .8, 2600, .14, .5); },
   bell: () => [523, 659, 784, 1047].forEach(f => tone(f, 0, 1.8, 'sine', .16)),
 };
