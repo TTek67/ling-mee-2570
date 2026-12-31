@@ -1,12 +1,12 @@
-import { TARGET, now, thai, thaiParts, pad, syncClock, rehearsal } from './clock.js?v=4';
-import { Net } from './net.js?v=4';
-import { sfx, unlock, toggle, soundOn } from './sfx.js?v=4';
-import { World, STATIONS, NAME, W, YMIN, YMAX, load, loadGames } from './world.js?v=4';
-import { Fireworks } from './fireworks.js?v=4';
-import { Games } from './games.js?v=4';
-import { h, doll } from './ui.js?v=4';
-import { Finale } from './finale.js?v=4';
-import { memoryKey, setMemoryKey } from './memory.js?v=4';
+import { TARGET, now, thai, thaiParts, pad, syncClock, rehearsal } from './clock.js?v=5';
+import { Net } from './net.js?v=5';
+import { sfx, unlock, toggle, soundOn } from './sfx.js?v=5';
+import { World, STATIONS, NAME, W, YMIN, YMAX, load, loadGames } from './world.js?v=5';
+import { Fireworks } from './fireworks.js?v=5';
+import { Games } from './games.js?v=5';
+import { h, doll } from './ui.js?v=5';
+import { Finale } from './finale.js?v=5';
+import { memoryKey, setMemoryKey } from './memory.js?v=5';
 
 const $ = id => document.getElementById(id), rid = (n = 6) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('lm70.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('lm70.' + k, JSON.stringify(v)); } catch {} } };
@@ -193,5 +193,5 @@ if (invited) $('landText').textContent = `${NAME[choice === 'monkey' ? 'bear' : 
 function setRole(r) { app.role = r; net.prepareBye(r); store.set('role.' + room, r); const x = r === 'monkey' ? 860 : 1080; me = mk(r, x); you = mk(app.other, r === 'monkey' ? 1080 : 860); if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
 $('go').onclick = () => { unlock(); clearInterval(watch); setRole(choice); app.joined = true; $('landing').hidden = true; $('hud').hidden = false; world.follow(me.x, 1, true); const m = thaiParts().min; hot = STATIONS.filter(s => mins(s.time) <= m).at(-1)?.id || STATIONS[0].id; if (thai() >= TARGET) hot = 'fire'; hud(); sendFull(); sfx.good(); document.activeElement?.blur?.(); };
 net.start().catch(() => toast('เบราว์เซอร์นี้เชื่อมต่อออนไลน์ไม่ได้ ลองเปิดด้วย Chrome หรือ Safari', null, 20000)); syncClock();
-Promise.all([load(p => { $('go').textContent = `กำลังพับกระดาษ ${Math.round(p * 100)}%`; }), document.fonts?.load("700 25px Mali", 'ลิง').catch(() => {})]).then(() => { $('go').disabled = false; $('go').textContent = 'เข้าไปข้างใน'; requestAnimationFrame(frame); loadGames(); }).catch(e => { $('go').textContent = 'โหลดไม่สำเร็จ ลองรีเฟรช'; console.error(e); });
+Promise.all([load(p => { $('go').textContent = `กำลังพับกระดาษ ${Math.round(p * 100)}%`; }), Promise.race([Promise.all(['500 17px Pridi', '600 26px Pridi', '700 17px Pridi', '400 40px Chonburi', '400 40px Sriracha'].map(f => document.fonts?.load(f, 'ลิง Ay 0123456789'))).catch(() => {}), new Promise(r => setTimeout(r, 6000))])]).then(() => { $('go').disabled = false; $('go').textContent = 'เข้าไปข้างใน'; requestAnimationFrame(frame); loadGames(); }).catch(e => { $('go').textContent = 'โหลดไม่สำเร็จ ลองรีเฟรช'; console.error(e); });
 if (rehearsal) window.__app = { finale, app, world, games, fire, net, get me() { return me; }, get you() { return you; }, walkTo, act, enter };

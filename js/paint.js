@@ -1,10 +1,10 @@
 // Two people painting one plaster figure. Every brush movement is a small numbered "op"; each side keeps
 // both people's ops, tells the other how many it has, and re-sends whatever is missing. The picture is
 // always drawn in timestamp order, so both screens end up with the same figure whatever the network did.
-import { now, thaiParts } from './clock.js?v=4';
-import { sfx } from './sfx.js?v=4';
-import { img, NAME, COLOR } from './world.js?v=4';
-import { h, MON } from './ui.js?v=4';
+import { now, thaiParts } from './clock.js?v=5';
+import { sfx } from './sfx.js?v=5';
+import { img, NAME, COLOR } from './world.js?v=5';
+import { h, MON } from './ui.js?v=5';
 
 const U = 720, K = 1.25, S = U * K, ROLES = ['monkey', 'bear'], BRUSH = 0, FILL = 1, UNDO = 2, GLIT = 3;
 const FIG = ['ลิงกับหมี', 'ช้างน้อย', 'แมวกวัก'], SIZE = [13, 28, 54];
@@ -91,12 +91,12 @@ export const paint = {
     if (b.dirty.size && t - (this.fixT || 0) > 160) { this.fixT = t; b.settle(); }
     if (!(this.sure && t - this.sureT < 4000)) this.note.textContent = this.behind(c) ? 'กำลังตามภาพที่ระบายไว้' : c.here ? `${NAME[c.other]}ระบายอยู่ด้วยกัน` : c.peerOn ? `ชวน${NAME[c.other]}แล้ว ระบายรอไปก่อนได้` : `${NAME[c.other]}ยังไม่มา ระบายรอไปก่อนได้`;
     const live = this.cur && t - this.cur.t < 1400; if (!b.fresh && !live && !this.had) return; b.fresh = false; this.had = live; const x = this.x; x.clearRect(0, 0, S, S); b.draw(x);
-    if (live) { const X = this.cur.x * K, Y = this.cur.y * K; x.globalAlpha = Math.min(1, (1400 - (t - this.cur.t)) / 300); x.fillStyle = COLOR[c.other]; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + 16, Y - 22); x.lineTo(X + 92, Y - 22); x.lineTo(X + 92, Y - 66); x.lineTo(X + 6, Y - 66); x.lineTo(X + 6, Y - 18); x.fill(); x.fillStyle = '#fff'; x.font = "700 30px Mali, 'Sukhumvit Set', sans-serif"; x.textAlign = 'center'; x.fillText(NAME[c.other], X + 49, Y - 34); x.globalAlpha = 1; }
+    if (live) { const X = this.cur.x * K, Y = this.cur.y * K; x.globalAlpha = Math.min(1, (1400 - (t - this.cur.t)) / 300); x.fillStyle = COLOR[c.other]; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + 16, Y - 22); x.lineTo(X + 92, Y - 22); x.lineTo(X + 92, Y - 66); x.lineTo(X + 6, Y - 66); x.lineTo(X + 6, Y - 18); x.fill(); x.fillStyle = '#fff'; x.font = "600 30px Pridi, 'Sukhumvit Set', serif"; x.textAlign = 'center'; x.fillText(NAME[c.other], X + 49, Y - 34); x.globalAlpha = 1; }
   },
   idle(c) { const b = this.bd; this.peer = c.other; if (this.meet(c)) this.tell(c); if (c.d.h?.join() !== b.count.join() && performance.now() - this.ackT > 350) this.tell(c); this.resend(c); }, // finished here, but the other side may still be painting
   result(c, el) {
     const b = this.bd; if (!b.open()) return ['ยังไม่ได้ระบาย', 'ตุ๊กตายังมาไม่ถึงโต๊ะ', '']; b.settle(); const cv = canvas(1080, 1200), x = cv.getContext('2d'); x.fillStyle = '#fff7e4'; x.fillRect(0, 0, 1080, 1200); const g = x.createRadialGradient(540, 430, 60, 540, 480, 640); g.addColorStop(0, '#cfe9e4'); g.addColorStop(1, '#86bfb6'); x.fillStyle = g; x.fillRect(45, 45, 990, 960); x.save(); x.translate(90, 70); b.draw(x); x.restore();
-    x.textAlign = 'center'; x.fillStyle = '#c9372f'; x.font = "700 62px Mali, 'Sukhumvit Set', sans-serif"; x.fillText('ผลงานของลิงกับหมี', 540, 1090); const d = thaiParts(); x.fillStyle = '#5a3a22'; x.font = "700 34px Mali, 'Sukhumvit Set', sans-serif"; x.fillText(`กรุงเทพฯ ${d.day} ${MON[d.mon]} ${d.year}`, 540, 1150);
+    x.textAlign = 'center'; x.fillStyle = '#c9372f'; x.font = "400 60px Chonburi, 'Sukhumvit Set', serif"; x.fillText('ผลงานของลิงกับหมี', 540, 1090); const d = thaiParts(); x.fillStyle = '#5a3a22'; x.font = "600 34px Pridi, 'Sukhumvit Set', serif"; x.fillText(`กรุงเทพฯ ${d.day} ${MON[d.mon]} ${d.year}`, 540, 1150);
     const url = cv.toDataURL('image/png'); el.append(h('img', { src: url, class: 'strip', alt: 'ตุ๊กตาที่ระบายสีด้วยกัน' }), h('a', { class: 'btn', href: url, download: 'ling-mee-paint.png' }, 'เซฟรูป')); return null;
   },
 };

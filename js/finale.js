@@ -1,10 +1,10 @@
 // Midnight. The two of them sit under the tree, the numbers fall away, and the sky opens.
 // draw(stage, t): t is seconds from 00:00 (negative before it), so the same show runs on both screens.
-import { sfx } from './sfx.js?v=4';
-import { play, warm as warmMusic } from './music.js?v=4';
-import { Stage, sm, mix, mix3, rgb, spring, hash, clamp } from './stage.js?v=4';
-import { put, pair, words, digit, letter } from './cards.js?v=4';
-import { print, prints } from './memory.js?v=4';
+import { sfx } from './sfx.js?v=5';
+import { play, warm as warmMusic } from './music.js?v=5';
+import { Stage, sm, mix, mix3, rgb, spring, hash, clamp } from './stage.js?v=5';
+import { put, pair, words, digit, letter, HAND } from './cards.js?v=5';
+import { print, prints } from './memory.js?v=5';
 
 export const SPRITES = ['tBridge', 'tHall', 'tMondop', 'tChedi', 'tWall', 'tSpire', 'tIcon', 'tTowA', 'tTowB', 'tTowC', 'tMaha', 'tWheel', 'tLegs', 'tShed', 'tFern1', 'tFern2', 'tKraB', 'tKraF', 'mBody', 'bBody', 'mTail', 'mArm', 'mHead', 'mLook', 'bHead', 'bLook', 'tTrunk', 'tLeaf1', 'tLeaf2', 'tHill', 'tGift', 'gHill', 'lantern', 'heart', 'cloudA-day'];
 const LINES = ['ขอให้ปีนี้ เรารักกันมากๆ', 'เหมือนปีที่แล้วเลยนะ', 'รักมากนะนิวนิว'], TITLE = 'Happy New Year', HANG = [0, 13, 15, 14, 3], WY = -3.2;
@@ -12,14 +12,14 @@ const RED = ['#ff6a5c', '#d8302f', '#ff8f7a'], INKS = [['#ffe27a', '#e08a12', '#
 const C = [['#ff5a4d', '#ffd166'], ['#ffc83a', '#fff3c4'], ['#4fe0cb', '#d9fff4'], ['#b58cff', '#ffd0f0'], ['#ff7fb0', '#ffe28a'], ['#6fa8ff', '#ffffff'], ['#ffb347', '#ff5f6d']].map(p => p.map(rgb));
 
 export async function prepare(S, step = () => {}) {
-  await S.load(SPRITES, p => step(p * .7)); await Promise.all([['700 60px Mali', 'กขA'], ['700 61px Mali', '0123456789'], ['400 60px Chonburi', TITLE]].map(([f, s]) => document.fonts.load(f, s).catch(() => {}))); if (S.lost) return {};
+  await S.load(SPRITES, p => step(p * .7)); await Promise.all([['400 60px Chonburi', TITLE + 'กข0123456789'], ['400 60px Sriracha', LINES.join('')]].map(([f, s]) => document.fonts.load(f, s).catch(() => {}))); if (S.lost) return {};
   for (let i = 0; i < 10; i++) { S.add('n' + i, digit(String(i), RED)); S.add('y' + i, digit(String(i), ['#ffd957', '#f2a71e'])); } [...new Set(TITLE.replace(/ /g, ''))].forEach((ch, i) => S.add('L' + ch, letter(ch, INKS[i % 4])));
   S.add('note', note()); S.add('year', words(['สวัสดีปีใหม่ 2570'], { size: 84, fill: '#ffe9a8', edge: '#3a1c5c' })); step(.8);
   await Promise.all(HANG.map(async (n, i) => { try { const c = await print(n, 460); if (c && !S.lost) S.add('h' + i, c); } catch {} })); step(1); return {};
 }
 function note() { // the letter, on a long strip of paper with a ribbon at the corner
   const c = document.createElement('canvas'), w = 1180, hh = 520; c.width = w; c.height = hh; const x = c.getContext('2d'); x.shadowColor = 'rgba(8,6,30,.6)'; x.shadowBlur = 20; x.shadowOffsetY = 10; x.fillStyle = '#fff7e4'; x.beginPath(); x.moveTo(26, 34); for (let i = 0; i <= 28; i++) x.lineTo(26 + i * 40, 26 + (i % 2) * 7); for (let i = 28; i >= 0; i--) x.lineTo(26 + i * 40, 474 + (i % 2) * 7); x.fill(); x.shadowColor = 'transparent';
-  x.strokeStyle = '#e9b9a0'; x.lineWidth = 3; x.setLineDash([14, 10]); x.strokeRect(52, 56, 1068, 396); x.setLineDash([]); x.textAlign = 'center'; x.fillStyle = '#6b2f2a'; x.font = "700 82px Mali, 'Sukhumvit Set', 'Noto Sans Thai', sans-serif"; x.fillText(LINES[0], w / 2 - 4, 168); x.fillText(LINES[1], w / 2 - 4, 282); x.fillStyle = '#d8302f'; x.font = "700 96px Mali, 'Sukhumvit Set', 'Noto Sans Thai', sans-serif"; x.fillText(LINES[2], w / 2 - 4, 408); return c;
+  x.strokeStyle = '#e9b9a0'; x.lineWidth = 3; x.setLineDash([14, 10]); x.strokeRect(52, 56, 1068, 396); x.setLineDash([]); x.textAlign = 'center'; x.fillStyle = '#6b2f2a'; x.font = `400 90px ${HAND}`; x.fillText(LINES[0], w / 2 - 4, 168); x.fillText(LINES[1], w / 2 - 4, 282); x.fillStyle = '#d8302f'; x.font = `400 108px ${HAND}`; x.fillText(LINES[2], w / 2 - 4, 408); return c;
 }
 
 /* ---------- the show. Shell n always leaves at the same moment, from the same place ---------- */

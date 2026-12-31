@@ -1,12 +1,12 @@
 // Mini-games. Each player only ever writes their own data (slice.g.d) and reads the partner's,
 // so a dropped message or a slow connection can never leave the two screens disagreeing for long.
-import { now, thaiParts } from './clock.js?v=4';
-import { sfx } from './sfx.js?v=4';
-import { img, drawChar, NAME, STATIONS } from './world.js?v=4';
-import { h, doll, MON } from './ui.js?v=4';
-import { quiz } from './quiz.js?v=4';
-import { paint } from './paint.js?v=4';
-import { trip } from './trip.js?v=4';
+import { now, thaiParts } from './clock.js?v=5';
+import { sfx } from './sfx.js?v=5';
+import { img, drawChar, NAME, STATIONS } from './world.js?v=5';
+import { h, doll, MON } from './ui.js?v=5';
+import { quiz } from './quiz.js?v=5';
+import { paint } from './paint.js?v=5';
+import { trip } from './trip.js?v=5';
 
 /* ---------- ลอยโคม ---------- */
 const lantern = {
@@ -45,7 +45,7 @@ const photo = {
   result(c, el) {
     const cv = h('canvas', { width: 1080, height: 1010 }), x = cv.getContext('2d'); x.fillStyle = '#fff7e4'; x.fillRect(0, 0, 1080, 1010); const M = c.role === 'monkey' ? c.d.ps : c.p.ps || [], B = c.role === 'bear' ? c.d.ps : c.p.ps || [];
     for (let i = 0; i < 4; i++) { x.save(); x.translate(36 + (i % 2) * 516, 36 + Math.floor(i / 2) * 393); x.beginPath(); x.rect(0, 0, 492, 369); x.clip(); this.frame(x, 492, 369, (M[i] || B[i] || [0, 0])[1], (M[i] || ['idle'])[0], (B[i] || ['idle'])[0]); x.restore(); }
-    x.textAlign = 'center'; x.fillStyle = '#c9372f'; x.font = "700 64px Mali, 'Sukhumvit Set', sans-serif"; x.fillText('ลิงกับหมี เคาน์ดาวน์ 2570', 540, 890); x.fillStyle = '#5a3a22'; x.font = "700 34px Mali, 'Sukhumvit Set', sans-serif"; const d = thaiParts(); x.fillText(`กรุงเทพฯ ${d.day} ${MON[d.mon]} ${d.year}`, 540, 952);
+    x.textAlign = 'center'; x.fillStyle = '#c9372f'; x.font = "400 58px Chonburi, 'Sukhumvit Set', serif"; x.fillText('ลิงกับหมี เคาน์ดาวน์ 2570', 540, 890); x.fillStyle = '#5a3a22'; x.font = "600 34px Pridi, 'Sukhumvit Set', serif"; const d = thaiParts(); x.fillText(`กรุงเทพฯ ${d.day} ${MON[d.mon]} ${d.year}`, 540, 952);
     const url = cv.toDataURL('image/png'); el.append(h('img', { src: url, class: 'strip', alt: 'รูปคู่ลิงกับหมีสี่ช็อต' }), h('a', { class: 'btn', href: url, download: 'ling-mee-2570.png' }, 'เซฟรูป')); return null;
   },
 };
@@ -57,11 +57,12 @@ export class Games {
   get me() { return this.a.slice.g; }
   get peer() { const p = this.a.peer; return p.on && p.s.g && this.me && p.s.g.id === this.me.id ? p.s.g : null; }
   open(id) { if (!DEF[id] || this.me) return; const d = DEF[id]; this.def = d; this.a.slice.g = { id, st: 'lobby', r: 0, d: d.init() }; this.root.hidden = false; this.root.dataset.g = id; sfx.good(); if (d.live) this.start({ r: 1, t0: now(), seed: 1, solo: false }); else this.lobby(); this.a.push(); }
-  close() { if (!this.me) return; this.def.unmount?.(); this.a.slice.g = null; this.root.hidden = true; this.body = null; this.a.push(); }
+  close() { if (!this.me) return; this.def.unmount?.(); this.def.bye?.(); this.a.slice.g = null; this.root.hidden = true; this.body = null; this.a.push(); }
   shell(title) { this.body = h('div', { class: 'body' }); this.root.replaceChildren(h('div', { class: 'sheet', role: 'dialog', 'aria-label': title }, h('header', {}, h('h2', {}, title), h('button', { class: 'x', onclick: () => this.close() }, 'ปิด')), this.body)); return this.body; }
   lobby() {
     const s = STATIONS.find(s => s.id === this.me.id), b = this.shell(s.name), o = this.a.other; this.view = 'lobby'; this.wait = h('p', { class: 'say' }); this.pd = doll(o, 'idle', o === 'bear' ? 'flip' : ''); const m = doll(this.a.role, 'joy', this.a.role === 'bear' ? 'flip' : '');
-    this.soloB = this.def.two ? null : h('button', { class: 'ribbon', onclick: () => this.start({ r: this.me.r + 1, t0: now() + (this.def.lead || 3300), seed: Math.random() * 1e9 | 0, solo: true }) }, this.def.solo || 'เล่นคนเดียวไปก่อน'); b.append(h('p', { class: 'how' }, this.def.how), h('div', { class: 'pair' }, this.a.role === 'monkey' ? [m, this.pd] : [this.pd, m]), this.wait, this.soloB || '');
+    this.soloB = this.def.two ? null : h('button', { class: 'ribbon', onclick: () => { this.alone = true; this.def.go?.(); this.tick(); } }, this.def.solo || 'เล่นคนเดียวไปก่อน'); this.alone = false; this.me.ok = 0; const pair = h('div', { class: 'pair' }, this.a.role === 'monkey' ? [m, this.pd] : [this.pd, m]); this.goB = null; b.append(h('p', { class: 'how' }, this.def.how));
+    if (this.def.board) { const row = h('div', { class: 'quay' }, pair); b.append(row); this.def.board(row); this.asked = this.def.set; this.goB = h('button', { class: 'ribbon', onclick: () => { this.asked = true; this.def.go(); sfx.pop(); this.tick(); } }, 'ขึ้นเรือ'); b.append(this.wait, this.goB); this.soloB.className = 'btn small'; } else b.append(pair, this.wait); b.append(this.soloB || '');
   }
   start({ r, t0, seed, solo }) {
     const g = this.me; Object.assign(g, { st: 'play', r, t0, seed, solo, d: this.def.init() }); this.view = 'play'; const self = this, a = this.a;
@@ -69,15 +70,16 @@ export class Games {
     this.keep = null; this.def.mount(this.c); this.count = !this.def.live && t0 > now() ? this.root.firstChild.appendChild(h('div', { class: 'num three' })) : null; a.push();
   }
   end() { if (this.view !== 'play') return; this.def.unmount?.(); this.me.st = 'end'; this.view = 'end'; const together = this.peer || this.keep; if (together && !this.me.solo) this.a.stamp(this.me.id); this.a.push(); this.endAt = performance.now(); this.paint(); sfx.good(); }
-  paint() { const b = this.shell(STATIONS.find(s => s.id === this.me.id).name); this.view = 'end'; const r = this.def.result(this.c, b); if (r) b.append(h('p', { class: 'num score' }, r[0]), h('h3', {}, r[1]), h('p', { class: 'say' }, r[2])); b.append(h('div', { class: 'pads' }, h('button', { class: 'btn hot', onclick: () => { if (this.def.live) this.start({ r: 1, t0: now(), seed: 1, solo: false }); else { this.me.st = 'lobby'; this.lobby(); this.a.push(); } } }, this.def.again || 'เล่นอีกรอบ'), h('button', { class: 'btn', onclick: () => this.close() }, 'กลับไปเดินเล่น'))); this.sig = JSON.stringify(this.c.p); }
+  paint() { const b = this.shell(STATIONS.find(s => s.id === this.me.id).name); this.view = 'end'; const r = this.def.result(this.c, b); if (r) b.append(h('p', { class: 'num score' }, r[0]), h('h3', {}, r[1]), h('p', { class: 'say' }, r[2])); this.def.after?.(b); b.append(h('div', { class: 'pads' }, h('button', { class: 'btn hot', onclick: () => { if (this.def.live) this.start({ r: 1, t0: now(), seed: 1, solo: false }); else { this.me.st = 'lobby'; this.lobby(); this.a.push(); } } }, this.def.again || 'เล่นอีกรอบ'), h('button', { class: 'btn', onclick: () => this.close() }, 'กลับไปเดินเล่น'))); this.sig = JSON.stringify(this.c.p); }
   onOps(d) { if (this.me && this.def.recv) this.def.recv(d); }
   key(code) { return this.view === 'play' && this.def.key ? this.def.key(this.c, code) : false; }
   tick() {
-    const g = this.me; if (!g) return; const p = this.peer, o = NAME[this.a.other];
+    const g = this.me; if (!g) return; const p = this.peer, o = NAME[this.a.other]; this.def.always?.();
     if (g.st === 'lobby') {
-      const on = this.a.peer.on; this.pd.classList.toggle('away', !p); this.pd.pose(p ? 'joy' : 'idle'); this.wait.textContent = !on ? `${o}ยังไม่ออนไลน์` : !p ? `ชวน${o}แล้ว รอเดินมา` : p.solo && p.st === 'play' ? `${o}เล่นอยู่ รอจบรอบนี้แป๊บนึง` : p.st === 'end' ? `รอ${o}กดเล่นอีกรอบ` : 'พร้อมแล้ว กำลังเริ่ม';
+      const bd = this.def.board, on = this.a.peer.on; if (this.alone && (!bd || this.def.set)) { this.alone = false; return this.start({ r: g.r + 1, t0: now() + (this.def.lead || 3300), seed: Math.random() * 1e9 | 0, solo: true }); }
+      if (bd) { if (this.asked && this.def.set && !g.ok) { g.ok = 1; this.a.push(); } this.goB.hidden = !!this.asked; } this.pd.classList.toggle('away', !p); this.pd.pose(p ? 'joy' : 'idle'); this.wait.textContent = !on ? `${o}ยังไม่ออนไลน์` : !p ? `ชวน${o}แล้ว รอเดินมา` : p.solo && p.st === 'play' ? `${o}เล่นอยู่ รอจบรอบนี้แป๊บนึง` : p.st === 'end' ? `รอ${o}กดเล่นอีกรอบ` : bd && !g.ok ? (p.ok ? `${o}ขึ้นเรือแล้ว รอคุณอยู่` : this.asked ? 'กำลังเตรียมเพลง' : `${o}มาแล้ว กดขึ้นเรือได้เลย`) : bd && !p.ok ? `รอ${o}กดขึ้นเรือ` : 'พร้อมแล้ว กำลังเริ่ม';
       if (p && p.st === 'play' && !p.solo && p.r > g.r) this.start({ r: p.r, t0: this.a.net.toLocal(p.t0), seed: p.seed, solo: false });
-      else if (p && p.st === 'lobby' && this.a.role === 'monkey') this.start({ r: Math.max(g.r, p.r) + 1, t0: now() + (this.def.lead || 3800), seed: Math.random() * 1e9 | 0, solo: false });
+      else if (p && p.st === 'lobby' && this.a.role === 'monkey' && (!bd || g.ok && p.ok)) this.start({ r: Math.max(g.r, p.r) + 1, t0: now() + (this.def.lead || 3800), seed: Math.random() * 1e9 | 0, solo: false });
       return;
     }
     if (g.st === 'play') { const q = this.c.p; if (this.peer && q !== this.keep && q.constructor === Object && Object.keys(q).length) this.keep = q; if (this.count) { const n = Math.ceil((g.t0 - now()) / 1000); if (n > 0) { const s = n > 3 ? '' : String(n); if (this.count.textContent !== s) { this.count.textContent = s; sfx.tick(); } } else { this.count.remove(); this.count = null; sfx.good(); } } this.def.tick(this.c); return; }

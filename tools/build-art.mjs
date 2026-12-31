@@ -14,7 +14,7 @@ const cdp = (method, params = {}) => new Promise((ok, no) => { pend.set(++id, m 
 const errors = []; const run = async x => { const r = await cdp('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || 'eval'); return r.result.value; };
 for (const mode of ['day', 'night']) {
   await cdp('Page.navigate', { url: pathToFileURL(join(here, 'art.html')).href + '?m=' + mode }); await wait(1500);
-  await run(`Promise.all(['700 30px Mali','600 30px Mitr'].map(f=>document.fonts.load(f,'กขA')))`);
+  await run(`Promise.all(['400 30px Chonburi'].map(f=>document.fonts.load(f,'กขA')))`);
   await cdp('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
   for (const n of await run('Object.keys(ART)')) {
     if (only.length && !only.includes(n)) continue;

@@ -1,4 +1,4 @@
-import { thaiParts } from './clock.js?v=4';
+import { thaiParts } from './clock.js?v=5';
 export const W = 3200, WB = 2600, H = 1080, YMIN = 768, YMAX = 836;
 export const STATIONS = [
   { id: 'paint', x: 2020, time: '18:00', name: 'ระบายสีตุ๊กตา', icon: 'icoPaint', line: 'ลงสีตุ๊กตาปูนปั้นตัวเดียวกันสดๆ' },
@@ -17,7 +17,7 @@ const LATER = ['fig0', 'fig1', 'fig2'].flatMap(n => [n, n + 'l', n + 'm']); // f
 export const loadGames = () => load(() => {}, LATER).catch(() => setTimeout(loadGames, 3000));
 export function load(onProgress, names = [...LAYERS.flatMap(n => [`${n}-day`, `${n}-night`]), ...SPRITES]) {
   let k = 0;
-  return Promise.all(names.map(n => new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[n] = i; onProgress(++k / names.length); ok(); }; i.onerror = () => no(new Error('โหลดภาพไม่สำเร็จ: ' + n)); i.src = `assets/${n}.webp${n.startsWith('ground') ? '?v=4' : ''}`; })));
+  return Promise.all(names.map(n => new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[n] = i; onProgress(++k / names.length); ok(); }; i.onerror = () => no(new Error('โหลดภาพไม่สำเร็จ: ' + n)); i.src = `assets/${n}.webp${n.startsWith('ground') ? '?v=5' : ''}`; })));
 }
 const smooth = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export function nightness() { const m = thaiParts().min; return m > 720 ? smooth(1070, 1130, m) : 1 - smooth(350, 400, m); } // dusk 17:50-18:50, dawn 05:50-06:40
@@ -75,7 +75,7 @@ export class World {
     c.fillStyle = 'rgba(27,43,32,.32)'; c.beginPath(); c.ellipse(ch.x, ch.y - 3, 64 * d * (1 - z / 500), 11 * d, 0, 0, 7); c.fill();
     const bob = walk ? Math.abs(Math.sin(t * 22 / Math.PI * 2)) * 7 : 0, breathe = walk ? 1 : 1 + Math.sin(t * 2.4 + (ch.role === 'bear' ? 1 : 0)) * .008; let f = ch.flip; if (Math.abs(f) < .07) f = f < 0 ? -.07 : .07; // the paper turn
     c.save(); if (ch.faded) c.globalAlpha = .45; c.translate(ch.x, ch.y - z - bob); c.scale(1, breathe); drawChar(c, ch.role, pose, 0, 0, d, f, walk ? Math.sin(t * 14) * .035 : 0); c.restore();
-    const ty = ch.y - z - 318 * d; c.save(); c.translate(ch.x + 6 * f, ty); c.shadowColor = 'rgba(16,26,52,.45)'; c.shadowBlur = 5 * this.s; c.shadowOffsetY = 3 * this.s; c.fillStyle = COLOR[ch.role]; c.beginPath(); c.moveTo(-38, -38); c.lineTo(38, -40); c.lineTo(38, -5); c.lineTo(11, -5); c.lineTo(0, 9); c.lineTo(-11, -5); c.lineTo(-38, -4); c.fill(); c.shadowColor = 'transparent'; c.fillStyle = '#fff'; c.font = "700 25px Mali, 'Sukhumvit Set', sans-serif"; c.textAlign = 'center'; c.fillText(NAME[ch.role], 0, -13); c.restore();
+    const ty = ch.y - z - 318 * d; c.save(); c.translate(ch.x + 6 * f, ty); c.shadowColor = 'rgba(16,26,52,.45)'; c.shadowBlur = 5 * this.s; c.shadowOffsetY = 3 * this.s; c.fillStyle = COLOR[ch.role]; c.beginPath(); c.moveTo(-38, -38); c.lineTo(38, -40); c.lineTo(38, -5); c.lineTo(11, -5); c.lineTo(0, 9); c.lineTo(-11, -5); c.lineTo(-38, -4); c.fill(); c.shadowColor = 'transparent'; c.fillStyle = '#fff'; c.font = "600 26px Pridi, 'Sukhumvit Set', serif"; c.textAlign = 'center'; c.fillText(NAME[ch.role], 0, -13); c.restore();
     ch.headY = ty - 46;
   }
   lantern(c, l, t) {

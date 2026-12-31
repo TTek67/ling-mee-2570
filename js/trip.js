@@ -1,16 +1,16 @@
 // The river film: a boat ride through Bangkok with the couple's photos rising from the water. Nothing to play, only to watch.
 // film.draw(stage, t) depends on t alone, so both screens show the same frame, and the same code records the video.
-import { sfx } from './sfx.js?v=4';
-import { play } from './music.js?v=4';
-import { NAME } from './world.js?v=4';
-import { h } from './ui.js?v=4';
-import { Stage, sm, mix, mix3, rgb, spring, hash, clamp } from './stage.js?v=4';
-import { put, pair, sign, words } from './cards.js?v=4';
-import { print, prints, clip, poster, memoryKey } from './memory.js?v=4';
+import { sfx } from './sfx.js?v=5';
+import { song, songBar, openSong, moveSong, primeSong, closeSong, songTime, songTick } from './song.js?v=5';
+import { NAME } from './world.js?v=5';
+import { h } from './ui.js?v=5';
+import { Stage, sm, mix, mix3, rgb, spring, hash, clamp } from './stage.js?v=5';
+import { put, pair, sign, words, HAND } from './cards.js?v=5';
+import { print, prints, clip, poster, memoryKey } from './memory.js?v=5';
 
 export const LEN = 97, CLIP_AT = 64, SPRITES = ['tBridge', 'tHall', 'tMondop', 'tChedi', 'tWall', 'tSpire', 'tIcon', 'tTowA', 'tTowB', 'tTowC', 'tMaha', 'tWheel', 'tLegs', 'tCab', 'tShed', 'tFern1', 'tFern2', 'tLotus', 'tKraB', 'tKraF', 'tBulbs', 'tBird', 'tBoatB', 'tBoatF', 'mBody', 'bBody', 'mTail', 'mArm', 'mHead', 'mLook', 'bHead', 'bLook', 'tFrame', 'gTree1', 'gTree2', 'gHill', 'lantern', 'heart', 'cloudA-day', 'cloudB-day', 'tRainbow', 'tArch', 'tNaga', 'tEle', 'tBal1', 'tBal2', 'tBal3', 'tPetal', 'tMoon'];
-// The music runs at 120 beats a minute, a bar every 2 s, and every photo lands on a beat. 6: under the bridge, 22: the naga gates, 30: the lotus, 36: take-off, 52: the moon, 62: back on the water, 86: the last look.
-const LAND = [8, 10, 12, 14, 16.5, 19, 24, 26, 38, 40, 42, 44, 46.5, 48.5, 50, 52], SIDE = [-1, 1, -1, 1, 1, 1, -1, -1, 1, -1, 1, -1, -1, 1, -1, 1], STAGE_U = 201, GATES = [[96, 19.8], [101, 20.6], [106, 21.4]];
+// The song runs at 67 beats a minute and starts with the film. When each photo arrives. 6: under the bridge, 22: the naga gates, 30: the lotus, 36: take-off, 52: the moon, 62: back on the water, 86: the last look.
+const BEAT = 67 / 60 * 6.2832, LAND = [8, 10, 12, 14, 16.5, 19, 24, 26, 38, 40, 42, 44, 46.5, 48.5, 50, 52], SIDE = [-1, 1, -1, 1, 1, 1, -1, -1, 1, -1, 1, -1, -1, 1, -1, 1], STAGE_U = 201, GATES = [[96, 19.8], [101, 20.6], [106, 21.4]];
 const SIGNS = [[5.4, 'สะพานพระราม 8', 'ออกเรือกันเลย'], [13, 'พระบรมมหาราชวัง', 'วันที่ใส่ชุดไทย'], [24.6, 'วัดอรุณ', 'เดินเล่น กินของอร่อย'], [37.4, 'ไอคอนสยาม', 'คาเฟ่กับช่อดอกไม้'], [43.6, 'ตึกมหานคร', 'ดอกไม้ที่ไม่มีวันเหี่ยว'], [50.4, 'เอเชียทีค', 'การ์ดหัวใจ 1 + 1 เดือน']];
 const MOOD = [ // time of day: top, middle and horizon of the sky, light on the paper, deep water, sun
   [0, '#2f97dc', '#8fdcf4', '#d4f1f6', '#fffdf6', '#158095', '#fff6d6'], [7.5, '#3fa0d8', '#a6e0ec', '#fbf0c8', '#fffaf0', '#1c7a8a', '#fff4d0'], [12.5, '#7aa8c4', '#ffd08a', '#ffe8a8', '#fff4dc', '#256a72', '#fff1c0'], [18, '#d9743a', '#f9a65e', '#ffdc9c', '#ffe6c8', '#274a58', '#ffe3a0'], [26, '#8a4a96', '#ee7a86', '#ffbf8e', '#ffd6c0', '#2a3560', '#ffc48a'],
@@ -39,14 +39,14 @@ const SHOW = (() => { const l = [], C = [['#ff5a4d', '#ffd166'], ['#ffc83a', '#f
 const shellsAt = t => SHOW.filter(s => t > s.at - 1.05 && t < s.at + s.life).slice(-18).map(s => { const x = bend(s.u) + s.x; return { ...s, x, z: -s.u, t: t - s.at, bx: x * .97 + bend(s.u) * .03, by: 0 }; });
 
 export async function prepare(S, step = () => {}) {
-  await S.load(SPRITES, p => step(p * .6)); await Promise.all(['700 60px Mali', '600 60px Mitr'].map(f => document.fonts.load(f, 'กขA1').catch(() => {})));
-  SIGNS.forEach((s, i) => S.add('sign' + i, sign(s[1], s[2]))); S.add('ttl', words(['ล่องเรือความทรงจำ'], { size: 118, fill: '#fff7e4', edge: '#b8342c' })); S.add('ttl2', words(['ของลิงกับหมี'], { size: 74, fill: '#ffe08a', edge: '#5a2a1c' })); S.add('bye', words(['ไปต่อกันปีหน้านะ'], { size: 104, fill: '#fff7e4', edge: '#4a2470' }));
+  await S.load(SPRITES, p => step(p * .6)); await Promise.all(['400 60px Chonburi', '600 60px Pridi', '400 60px Sriracha'].map(f => document.fonts.load(f, 'กขA1').catch(() => {})));
+  SIGNS.forEach((s, i) => S.add('sign' + i, sign(s[1], s[2]))); S.add('ttl', words(['ล่องเรือความทรงจำ'], { size: 118, fill: '#fff7e4', edge: '#b8342c' })); S.add('ttl2', words(['ของลิงกับหมี'], { size: 92, font: HAND, lw: .16, fill: '#ffe08a', edge: '#5a2a1c' })); S.add('bye', words(['ไปต่อกันปีหน้านะ'], { size: 116, font: HAND, lw: .16, fill: '#fff7e4', edge: '#4a2470' }));
   let k = 0; const got = await Promise.all(Array.from({ length: prints }, async (_, i) => { try { const c = await print(i, S.maxPx < 2e6 ? 900 : 1100); if (c && !S.lost) S.add('p' + i, c); step(.6 + ++k / prints * .4); return !!c; } catch { step(.6 + ++k / prints * .4); return false; } }));
   if (!got.some(Boolean)) return { photos: false, video: null }; const po = await poster().catch(() => null); if (po && !S.lost) S.add('film', po); return { photos: true, video: await clip().catch(() => null) };
 }
 
 export function draw(S, t, o = {}) {
-  const tall = clamp((1.25 - S.asp) / .8), wide = 1 - tall, sx = mix(1, .56, tall), night = sm(33, 42, t), last = sm(58, 62.5, t), [bx, bh, bu] = boatAt(t), up = sm(1, 10, bh), beat = Math.exp(-((t * 2) % 1) * 4) * (t > 6 ? 1 : 0), D = FAR(t) * mix(1, .92, tall);
+  const tall = clamp((1.25 - S.asp) / .8), wide = 1 - tall, sx = mix(1, .56, tall), night = sm(33, 42, t), last = sm(58, 62.5, t), [bx, bh, bu] = boatAt(t), up = sm(1, 10, bh), beat = (.5 + .5 * Math.cos(t * BEAT)) ** 3 * .55 * (t > 6 ? 1 : 0), D = FAR(t) * mix(1, .92, tall);
   const [top, midc, hor, light0, deep, sunC] = mood(t), show = shellsAt(t), fl = [0, 0, 0]; for (const s of show) if (s.t > 0) { const k = Math.exp(-s.t * 2.8) * s.r * .022; for (let i = 0; i < 3; i++) fl[i] += (s.c1[i] * .7 + .3) * k; } const light = light0.map((v, i) => v + Math.min(.4, fl[i]) * (.3 + night * .7));
   /* camera: always tied to the boat, so it can dive, circle and pull away without losing the two of them */
   const yaw = Math.atan(slope(bu - 1)) * .85 * (1 - last) + TURN(t) * mix(1, .6, tall) + Math.sin(t * .23) * .02, pitch = TILT(t) + Math.sin(t * .37) * .008 - tall * .05 * (1 - last * .4), cy = bh + RISE(t) + tall * .5 + Math.sin(t * .5) * .08, cx = bx - Math.sin(yaw) * D + Math.sin(t * .31) * .2 * wide, U = bu - Math.cos(yaw) * D, intro = 1 - sm(0, 6.2, t);
@@ -88,7 +88,7 @@ export function draw(S, t, o = {}) {
   if (last > 0) theatre(S, t, { tall, light, night, film: o.photos !== false });
 
   /* the boat */
-  const N = t < 29.6 || t > 37.6 && t < 54.4 ? 3.3 : 0, kb = mix(.0068, .0064, tall), pop = Math.max(0, spring((t - 30.6) / 1.4) * (1 - sm(36.6, 38, t))) * 1.5, bob = Math.sin(t * 1.6) * .035 + bh + pop, bz = -bu, rz = Math.sin(t * 1.3) * .024 - Math.cos(t * .85) * .07 * up, i0 = LAND.findLastIndex(x => t > x - .5), look = Math.max(...SIGNS.map(s => sm(s[0] + .9, s[0] + 1.1, t) * (1 - sm(s[0] + 2, s[0] + 2.2, t))), sm(54.6, 54.9, t) * (1 - sm(59, 59.3, t)), sm(62.6, 62.9, t) * (1 - sm(63.7, 64, t)), sm(88, 88.4, t)), turn = i0 >= 0 && look < .5 && t < LAND[i0] + 2 && t < 54 ? SIDE[i0] * .8 * sm(-.5, 0, t - LAND[i0]) * (1 - sm(1.4, 2, t - LAND[i0])) : 0, ry = -yaw, bs = { refl: low, ry, rz, bias: 0, near: N }, groove = Math.sin(t * 6.2832) * (t > 6 ? 1 : 0);
+  const N = t < 29.6 || t > 37.6 && t < 54.4 ? 3.3 : 0, kb = mix(.0068, .0064, tall), pop = Math.max(0, spring((t - 30.6) / 1.4) * (1 - sm(36.6, 38, t))) * 1.5, bob = Math.sin(t * 1.6) * .035 + bh + pop, bz = -bu, rz = Math.sin(t * 1.3) * .024 - Math.cos(t * .85) * .07 * up, i0 = LAND.findLastIndex(x => t > x - .5), look = Math.max(...SIGNS.map(s => sm(s[0] + .9, s[0] + 1.1, t) * (1 - sm(s[0] + 2, s[0] + 2.2, t))), sm(54.6, 54.9, t) * (1 - sm(59, 59.3, t)), sm(62.6, 62.9, t) * (1 - sm(63.7, 64, t)), sm(88, 88.4, t)), turn = i0 >= 0 && look < .5 && t < LAND[i0] + 2 && t < 54 ? SIDE[i0] * .8 * sm(-.5, 0, t - LAND[i0]) * (1 - sm(1.4, 2, t - LAND[i0])) : 0, ry = -yaw, bs = { refl: low, ry, rz, bias: 0, near: N }, groove = Math.sin(t * BEAT) * (t > 6 ? 1 : 0);
   put(S, 'tBoatB', bx, .1 + bob, bz - .3, kb, bs); if (low) for (let i = 0; i < 4; i++) S.card({ t: 'glow', x: bx + (i % 2 ? 1 : -1) * (1.5 + i * .3), y: .03, z: bz + .4 + i * .3, w: 2.8, h: .2, ay: .5, tint: [.9, .84, .7], a: (.6 - i * .1) * (1 - pop / 1.5), glow: 1, bias: 0 });
   pair(S, bx, .52 + bob + Math.abs(groove) * .035, bz, kb, t, { look, turn: turn + groove * .28 * (1 - look), lean: .3 + sm(53, 55, t) * .55 + groove * .12, ry, refl: low, near: N }); put(S, 'tBoatF', bx, .12 + bob, bz + .25, kb, bs);
   const lx = bx + Math.cos(yaw) * .98, ly = 1.78 + bob; S.card({ t: 'dot', x: lx, y: .4 + bob, z: bz - .1, w: .035, h: 1.5, tint: [.36, .2, .1], bias: 0, ry, near: N }); S.card({ t: 'glow', x: lx, y: ly, z: bz - .08, w: 2.2, h: 2.2, ay: .5, tint: [1, .7, .32], a: .4 + night * .5, glow: 1, refl: low, bias: 0, near: N }); put(S, 'lantern', lx, ly, bz - .06, .0042, { bias: 0, near: N, nofog: 1, ry, rz: rz * 2, tint: [1.1, 1.05, 1], refl: low });
@@ -103,7 +103,7 @@ export function draw(S, t, o = {}) {
   /* words, pinned to the glass */
   const G = 1.3, stick = (n, x, y, w, a, z = {}) => { const p = S.at(x, y, G), T = S.T[n]; if (!T || a <= 0) return; const ww = w * S.th * 2 * G; S.card({ t: n, x: p[0], y: p[1], z: p[2], w: ww, h: ww * T.h / T.w, ay: .5, rx: pitch, a, tint: [1, 1, 1], bias: 0, nofog: 1, near: 1, ...z }); };
   const pin = q => .7 + .3 * spring(q / .9); stick('ttl', 0, .3, mix(.6, .92, tall) * pin(t - .5), sm(.5, .8, t) * (1 - sm(4.3, 4.8, t))); stick('ttl2', 0, mix(-.02, .13, tall), mix(.31, .54, tall) * pin(t - 1.2), sm(1.2, 1.5, t) * (1 - sm(4.3, 4.8, t)));
-  SIGNS.forEach((s, i) => { const q = t - s[0], a = sm(0, .25, q) * (1 - sm(2.9, 3.3, q)); if (a > 0) { const w = mix(.36, .72, tall); stick('sign' + i, -1 + w + .05 - (1 - spring(q / .8)) * .5, mix(-.76, .84, tall), w, a, { rz: .012 }); } });
+  SIGNS.forEach((s, i) => { const q = t - s[0], a = sm(0, .25, q) * (1 - sm(2.9, 3.3, q)); if (a > 0) { const w = mix(.36, .72, tall) * S.T['sign' + i].w / 900, sd = o.song ? 1 : -1; stick('sign' + i, sd * (1 - w - .05 + (1 - spring(q / .8)) * .5), mix(-.76, .84, tall), w, a, { rz: .012 }); } });
   stick('bye', 0, mix(-.8, -.7, tall), mix(.56, .88, tall) * pin(t - 88), sm(88, 88.4, t));
   S.render(env, show); const dark = Math.max(1 - sm(0, .7, t), sm(LEN - 1.8, LEN - .3, t)); S.veil([.05, .04, .14], dark, .3); if (t > 35.9 && t < 37) S.veil([1, .95, .82], .7 * Math.exp(-Math.max(0, t - 36) * 5) * sm(35.9, 36, t), 0);
 }
@@ -164,19 +164,21 @@ function theatre(S, t, { tall, film }) {
 
 /* ---------- the station: two people press go, and the film runs ---------- */
 export const trip = {
-  how: 'นั่งเรือไปด้วยกัน ไม่ต้องกดอะไรเลย แตะจอเพื่อส่งหัวใจได้ เปิดเสียงด้วยนะ', solo: 'ดูคนเดียวก่อน', lead: 6500, again: 'ดูอีกรอบ', init: () => ({ hr: [] }),
+  how: 'กดขึ้นเรือทั้งสองคน แล้วนั่งดูไปด้วยกัน แตะจอเพื่อส่งหัวใจได้ เปิดเสียงด้วยนะ', solo: 'ดูคนเดียวก่อน', lead: 6500, again: 'ดูอีกรอบ', init: () => ({ hr: [] }),
+  /* before boarding, each side taps once: that tap is what lets a phone play the song */
+  board(el) { const b = songBar(); el.append(b); openSong(b); }, go: primeSong, get set() { return song.primed || song.failed; }, always: songTick, bye: closeSong, after(el) { if (song.failed) return; const b = songBar(); el.append(b); moveSong(b); },
   mount(c) {
-    this.cv = h('canvas', { class: 'film', 'aria-label': 'ลิงกับหมีนั่งเรือล่องแม่น้ำเจ้าพระยา มีรูปความทรงจำลอยขึ้นมาระหว่างทาง' }); this.wait = h('p', { class: 'filmwait' }, 'กำลังลงเรือ'); c.el.closest('.sheet').classList.add('cinema'); c.el.append(this.cv, this.wait);
-    this.ready = null; this.S = null; this.video = null; this.stop = null; const my = this.run = {}; this.cv.addEventListener('pointerdown', () => { const t = c.t() / 1000; c.set({ hr: [...c.d.hr, { t: +t.toFixed(2), r: c.role }].slice(-8) }); sfx.heart(); if (t > CLIP_AT && this.video?.paused) this.video.play().catch(() => {}); });
+    this.cv = h('canvas', { class: 'film', 'aria-label': 'ลิงกับหมีนั่งเรือล่องแม่น้ำเจ้าพระยา มีรูปความทรงจำลอยขึ้นมาระหว่างทาง' }); this.wait = h('p', { class: 'filmwait' }, 'กำลังลงเรือ'); c.el.closest('.sheet').classList.add('cinema'); this.bar = songBar(); c.el.classList.toggle('sing', !song.failed); c.el.append(this.cv, this.wait, song.failed ? '' : this.bar); if (!song.failed) moveSong(this.bar);
+    this.ready = null; this.S = null; this.video = null; const my = this.run = {}; this.cv.addEventListener('pointerdown', () => { const t = c.t() / 1000; c.set({ hr: [...c.d.hr, { t: +t.toFixed(2), r: c.role }].slice(-8) }); sfx.heart(); if (t > CLIP_AT && this.video?.paused) this.video.play().catch(() => {}); });
     try { this.S = new Stage(this.cv, matchMedia('(pointer:coarse)').matches ? 1.5e6 : 2.6e6); } catch (e) { console.warn(e); this.wait.textContent = 'เครื่องนี้เล่นฉากสามมิติไม่ได้ ลองเปิดด้วย Safari หรือ Chrome รุ่นใหม่'; return; }
     prepare(this.S, p => { if (this.run === my) this.wait.textContent = `กำลังลงเรือ ${Math.round(p * 100)}%`; }).then(r => { if (this.run !== my) return; this.ready = r; this.video = r.video; this.wait.remove(); this.video?.play().then(() => this.video.pause()).catch(() => {}); }).catch(e => { console.warn(e); this.wait.textContent = 'โหลดฉากไม่ครบ ปิดแล้วเข้าใหม่อีกครั้งนะ'; });
   },
-  unmount() { this.run = null; this.stop?.(); this.stop = null; this.video?.pause(); this.video = null; this.S?.free(); this.S = null; },
+  unmount() { this.run = null; this.video?.pause(); this.video = null; this.S?.free(); this.S = null; },
   tick(c) {
     const S = this.S, t = c.t() / 1000; if (!S || !this.ready || S.lost) { if (t > LEN) c.finish(); return; } S.pace(); S.resize(); if (t >= LEN) return c.finish();
-    if (t >= 0 && !this.stop) this.stop = play('trip2', () => c.t() / 1000);
+    songTime(t, LEN);
     const v = this.video, vt = t - CLIP_AT; if (v) { if (vt > -.2 && t < LEN) { if (v.paused) v.play().catch(() => {}); const want = Math.max(0, vt) % (v.duration || 30); if (Math.abs(v.currentTime - want) > .6 && !v.seeking) v.currentTime = want; if (!v.watch) { v.watch = true; if (v.requestVideoFrameCallback) { const f = () => { v.fresh = true; v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); } } if (!v.paused && (v.requestVideoFrameCallback ? v.fresh : v.readyState >= 2 && v.currentTime > .05)) { v.fresh = false; S.add('film', v, true); } } else if (!v.paused && t < CLIP_AT - 1) v.pause(); }
-    draw(S, Math.max(0, t), { photos: this.ready.photos, hearts: [...c.d.hr, ...(c.p.hr || [])] });
+    draw(S, Math.max(0, t), { song: !song.failed && getComputedStyle(this.bar).getPropertyValue('--over').trim() === '1', photos: this.ready.photos, hearts: [...c.d.hr, ...(c.p.hr || [])] });
   },
   result(c) { return ['ถึงฝั่งแล้ว', c.solo ? 'รอบหน้าชวนอีกคนมานั่งด้วยกันนะ' : 'ขอบคุณที่นั่งเรือมาด้วยกัน', memoryKey() ? 'ลงไปเดินเล่นต่อ แล้วเจอกันตอนเที่ยงคืน' : 'รูปยังไม่มา ให้อีกฝ่ายเปิดเว็บไว้ด้วย แล้วลองดูอีกรอบ']; },
 };
