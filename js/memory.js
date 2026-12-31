@@ -1,6 +1,6 @@
 // The couple's own photos. They sit in a public repo, so they are locked files (see tools/seal.mjs); the key arrives in the
 // link (#m=...) and is handed to the partner over the encrypted room, never to a server.
-import { paint } from './stage.js?v=3';
+import { paint } from './stage.js?v=4';
 const COUNT = 16, CLIP = 16, POSTER = 17, SLOT = 'lm70.m';
 let raw = null, key = null, cache = new Map();
 try { raw = localStorage.getItem(SLOT); } catch {}

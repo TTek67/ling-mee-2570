@@ -1,6 +1,6 @@
-import { sfx } from './sfx.js?v=3';
-import { NAME } from './world.js?v=3';
-import { h, rng } from './ui.js?v=3';
+import { sfx } from './sfx.js?v=4';
+import { NAME } from './world.js?v=4';
+import { h, rng } from './ui.js?v=4';
 
 /* ---------- ใจตรงกัน ---------- */
 const WHO = ['ลิง', 'หมี'];

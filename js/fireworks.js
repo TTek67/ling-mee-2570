@@ -1,5 +1,5 @@
 // Paper-petal fireworks. Positions are fractions of the sky so both screens see the same show.
-import { sfx } from './sfx.js?v=3';
+import { sfx } from './sfx.js?v=4';
 const SETS = [['#ff6a5c', '#ffb52e', '#fff0a8'], ['#ffc83a', '#ff7fa5', '#fff6d2'], ['#5fd3c4', '#9be8ff', '#fff6d2'], ['#b98cff', '#ff9ec4', '#fff6d2'], ['#ff7fa5', '#ffd34d', '#fff6d2']];
 export class Fireworks {
   constructor() { this.list = []; this.petal = new Path2D('M0,-.34Q.085,-.8 0,-1Q-.085,-.8 0,-.34Z'); this.inner = new Path2D('M0,-.2Q.08,-.48 0,-.66Q-.08,-.48 0,-.2Z'); }

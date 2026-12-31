@@ -1,12 +1,12 @@
-import { TARGET, now, thai, thaiParts, pad, syncClock, rehearsal } from './clock.js?v=3';
-import { Net } from './net.js?v=3';
-import { sfx, unlock, toggle, soundOn } from './sfx.js?v=3';
-import { World, STATIONS, NAME, W, YMIN, YMAX, load, loadGames } from './world.js?v=3';
-import { Fireworks } from './fireworks.js?v=3';
-import { Games } from './games.js?v=3';
-import { h, doll } from './ui.js?v=3';
-import { Finale } from './finale.js?v=3';
-import { memoryKey, setMemoryKey } from './memory.js?v=3';
+import { TARGET, now, thai, thaiParts, pad, syncClock, rehearsal } from './clock.js?v=4';
+import { Net } from './net.js?v=4';
+import { sfx, unlock, toggle, soundOn } from './sfx.js?v=4';
+import { World, STATIONS, NAME, W, YMIN, YMAX, load, loadGames } from './world.js?v=4';
+import { Fireworks } from './fireworks.js?v=4';
+import { Games } from './games.js?v=4';
+import { h, doll } from './ui.js?v=4';
+import { Finale } from './finale.js?v=4';
+import { memoryKey, setMemoryKey } from './memory.js?v=4';
 
 const $ = id => document.getElementById(id), rid = (n = 6) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('lm70.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('lm70.' + k, JSON.stringify(v)); } catch {} } };
@@ -54,7 +54,7 @@ function onMessage(m) {
   if (s.g && s.g.id !== old.g?.id && !app.slice.g) { const st = STATIONS.find(x => x.id === s.g.id); if (st) toast(`${NAME[app.other]}ชวน${st.go || st.name}`, ['ไปเลย', () => walkTo(st, true)], 20000); }
   if (JSON.stringify(s.lan) !== JSON.stringify(old.lan)) keep();
   for (const f of s.fw || []) if (!seenFw.has(f.k)) { seenFw.add(f.k); if (was) setTimeout(() => boom(f), f.d || 0); }
-  if (s.fin && s.fin.k !== old.fin?.k && was && !finale.open) { const t0 = net.toLocal(s.fin.t0); toast(`${NAME[app.other]}ชวนดูพลุใต้ต้นไม้`, ['ไปนั่งด้วย', () => replay(t0)], 20000); }
+  if (s.fin && s.fin.k !== old.fin?.k && was) { const t0 = net.toLocal(s.fin.t0); if (finale.open) later = t0; else askFire(t0); }
 }
 function place(a) { if (!a) return; you.tx = a[0]; you.ty = a[1]; you.tdir = a[2]; you.tw = a[3]; if (a[4] > you.jumps && you.jumps >= 0 && you.z === 0 && you.ready) { you.vz = 560; } you.jumps = a[4]; you.ready = true; }
 const net = app.net = new Net(room, onMessage, () => {});
@@ -88,11 +88,12 @@ function launch(u, v, c, r = 1, d = 0) { const f = { k: rid(), u: +u.toFixed(3),
 const boom = f => finale.open ? finale.tap(f) : fire.launch(f.u, f.v, f.c, f.r);
 
 /* ---------- 00:00 under the tree ---------- */
-let seen = !rehearsal && store.get('fin', false), want = null;
+let seen = !rehearsal && store.get('fin', false), want = null, later = 0; // later: an invitation that came while this side was still watching
 const live = () => (thai() - TARGET) / 1000;
 function replay(t0) { if (finale.failed || finale.open) return; if (app.slice.g) games.close(); goal = null; keys.clear(); want = () => (now() - t0) / 1000; finale.warm(); }
 function showFinale(start) { want = null; $('big').hidden = true; $('chat').hidden = true; $('hud').hidden = true; document.querySelectorAll('.toast').forEach(b => b.remove()); goal = null; keys.clear(); stick.x = stick.y = 0; finale.show(start); }
-function leaveFinale() { finale.hide(); seen = true; if (!rehearsal) store.set('fin', true); $('hud').hidden = false; hud(); }
+const askFire = t0 => toast(`${NAME[app.other]}ชวนดูพลุใต้ต้นไม้`, ['ไปนั่งด้วย', () => replay(t0)], 20000);
+function leaveFinale() { finale.hide(); seen = true; if (!rehearsal) store.set('fin', true); $('hud').hidden = false; hud(); if (later && now() - later < 70000) askFire(later); later = 0; }
 $('finaleBack').onclick = () => { leaveFinale(); toast('แตะท้องฟ้าจุดพลุต่อได้เลย'); };
 $('finale').addEventListener('pointerdown', e => { unlock(); if (e.target.closest('button') || finale.start() < 0) return; launch(e.clientX / innerWidth, e.clientY / innerHeight, Math.floor(Math.random() * 7), .7 + Math.random() * .8); });
 

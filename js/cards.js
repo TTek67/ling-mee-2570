@@ -1,10 +1,10 @@
 // Where each sprite touches the ground, so scenes can talk in "stand this here, this big".
-import { paint } from './stage.js?v=3';
+import { paint } from './stage.js?v=4';
 const A = { // width, height, foot x, foot y in art pixels (same numbers as tools/art-trip.js)
   tBridge: [1700, 830, 590, 800], tHall: [560, 640, 280, 625], tMondop: [230, 430, 115, 415], tChedi: [260, 410, 130, 395], tWall: [900, 125, 450, 115], tSpire: [360, 505, 180, 490], tIcon: [850, 280, 425, 265], tTowA: [150, 620, 75, 605], tTowB: [130, 470, 65, 455], tTowC: [170, 380, 85, 365], tMaha: [170, 710, 85, 695],
   tWheel: [660, 660, 330, 330], tLegs: [330, 380, 165, 365], tCab: [60, 70, 30, 26], tShed: [260, 190, 130, 178], tFern1: [640, 250, 320, 214], tFern2: [640, 250, 320, 214], tLotus: [240, 130, 118, 114], tKraB: [420, 220, 210, 205], tKraF: [440, 140, 220, 122], tBulbs: [940, 180, 470, 14], tBird: [110, 60, 55, 32],
   tBoatB: [350, 260, 175, 235], tBoatF: [370, 150, 185, 95], mBody: [190, 150, 95, 125], bBody: [190, 150, 95, 125], mTail: [130, 120, 100, 86], mArm: [150, 100, 28, 50], mHead: [200, 230, 100, 210], mLook: [200, 230, 100, 210], bHead: [200, 230, 100, 210], bLook: [200, 230, 100, 210],
-  tTrunk: [1100, 1000, 780, 970], tLeaf1: [500, 420, 250, 160], tLeaf2: [500, 420, 250, 160], tHill: [2080, 460, 1040, 220], tGift: [150, 180, 75, 168], tFrame: [920, 860, 460, 820], gTree1: [620, 700, 310, 696], gTree2: [620, 700, 310, 696], gHill: [1600, 300, 800, 292], lantern: [120, 150, 60, 75], heart: [80, 70, 40, 35], 'cloudA-day': [760, 380, 380, 190], 'cloudB-day': [500, 290, 250, 145],
+  tTrunk: [1100, 1000, 780, 970], tLeaf1: [500, 420, 250, 160], tLeaf2: [500, 420, 250, 160], tHill: [2080, 460, 1040, 220], tGift: [150, 180, 75, 168], tFrame: [920, 860, 460, 820], gTree1: [620, 700, 310, 696], gTree2: [620, 700, 310, 696], gHill: [1600, 300, 800, 292], tRainbow: [1560, 800, 780, 780], tArch: [860, 480, 430, 440], tNaga: [480, 640, 200, 600], tEle: [340, 310, 160, 292], tBal1: [400, 450, 200, 440], tBal2: [400, 450, 200, 440], tBal3: [400, 450, 200, 440], tPetal: [290, 450, 145, 435], tMoon: [640, 640, 320, 320], lantern: [120, 150, 60, 75], heart: [80, 70, 40, 35], 'cloudA-day': [760, 380, 380, 190], 'cloudB-day': [500, 290, 250, 145],
 };
 export const spritesFor = list => list;
 export function put(S, t, x, y, z, k, o = {}) { const a = A[t]; S.card({ t, x, y, z, w: a[0] * k, h: a[1] * k, ax: a[2] / a[0], ay: 1 - a[3] / a[1], ...o }); }
