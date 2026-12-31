@@ -1,12 +1,12 @@
-import { TARGET, now, thai, thaiParts, pad, syncClock, rehearsal } from './clock.js?v=5';
-import { Net } from './net.js?v=5';
-import { sfx, unlock, toggle, soundOn } from './sfx.js?v=5';
-import { World, STATIONS, NAME, W, YMIN, YMAX, load, loadGames } from './world.js?v=5';
-import { Fireworks } from './fireworks.js?v=5';
-import { Games } from './games.js?v=5';
-import { h, doll } from './ui.js?v=5';
-import { Finale } from './finale.js?v=5';
-import { memoryKey, setMemoryKey } from './memory.js?v=5';
+import { TARGET, now, thai, thaiParts, pad, syncClock, rehearsal } from './clock.js?v=6';
+import { Net } from './net.js?v=6';
+import { sfx, unlock, toggle, soundOn } from './sfx.js?v=6';
+import { World, STATIONS, NAME, W, YMIN, YMAX, load, loadGames } from './world.js?v=6';
+import { Fireworks } from './fireworks.js?v=6';
+import { Games } from './games.js?v=6';
+import { h, doll } from './ui.js?v=6';
+import { Finale } from './finale.js?v=6';
+import { memoryKey, setMemoryKey } from './memory.js?v=6';
 
 const $ = id => document.getElementById(id), rid = (n = 6) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('lm70.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('lm70.' + k, JSON.stringify(v)); } catch {} } };

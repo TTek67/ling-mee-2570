@@ -1,12 +1,12 @@
 // The river film: a boat ride through Bangkok with the couple's photos rising from the water. Nothing to play, only to watch.
 // film.draw(stage, t) depends on t alone, so both screens show the same frame, and the same code records the video.
-import { sfx } from './sfx.js?v=5';
-import { song, songBar, openSong, moveSong, primeSong, closeSong, songTime, songTick } from './song.js?v=5';
-import { NAME } from './world.js?v=5';
-import { h } from './ui.js?v=5';
-import { Stage, sm, mix, mix3, rgb, spring, hash, clamp } from './stage.js?v=5';
-import { put, pair, sign, words, HAND } from './cards.js?v=5';
-import { print, prints, clip, poster, memoryKey } from './memory.js?v=5';
+import { sfx } from './sfx.js?v=6';
+import { song, songBar, openSong, moveSong, primeSong, closeSong, songTime, songTick } from './song.js?v=6';
+import { NAME } from './world.js?v=6';
+import { h } from './ui.js?v=6';
+import { Stage, sm, mix, mix3, rgb, spring, hash, clamp } from './stage.js?v=6';
+import { put, pair, sign, words, HAND } from './cards.js?v=6';
+import { print, prints, clip, poster, memoryKey } from './memory.js?v=6';
 
 export const LEN = 97, CLIP_AT = 64, SPRITES = ['tBridge', 'tHall', 'tMondop', 'tChedi', 'tWall', 'tSpire', 'tIcon', 'tTowA', 'tTowB', 'tTowC', 'tMaha', 'tWheel', 'tLegs', 'tCab', 'tShed', 'tFern1', 'tFern2', 'tLotus', 'tKraB', 'tKraF', 'tBulbs', 'tBird', 'tBoatB', 'tBoatF', 'mBody', 'bBody', 'mTail', 'mArm', 'mHead', 'mLook', 'bHead', 'bLook', 'tFrame', 'gTree1', 'gTree2', 'gHill', 'lantern', 'heart', 'cloudA-day', 'cloudB-day', 'tRainbow', 'tArch', 'tNaga', 'tEle', 'tBal1', 'tBal2', 'tBal3', 'tPetal', 'tMoon'];
 // The song runs at 67 beats a minute and starts with the film. When each photo arrives. 6: under the bridge, 22: the naga gates, 30: the lotus, 36: take-off, 52: the moon, 62: back on the water, 86: the last look.
@@ -166,7 +166,7 @@ function theatre(S, t, { tall, film }) {
 export const trip = {
   how: 'กดขึ้นเรือทั้งสองคน แล้วนั่งดูไปด้วยกัน แตะจอเพื่อส่งหัวใจได้ เปิดเสียงด้วยนะ', solo: 'ดูคนเดียวก่อน', lead: 6500, again: 'ดูอีกรอบ', init: () => ({ hr: [] }),
   /* before boarding, each side taps once: that tap is what lets a phone play the song */
-  board(el) { const b = songBar(); el.append(b); openSong(b); }, go: primeSong, get set() { return song.primed || song.failed; }, always: songTick, bye: closeSong, after(el) { if (song.failed) return; const b = songBar(); el.append(b); moveSong(b); },
+  board(el) { const b = songBar(); el.append(b); openSong(b); }, go: primeSong, get set() { return song.primed || song.failed; }, get why() { return song.ad ? 'YouTube มีโฆษณาก่อนเพลง จบแล้วไปต่อเลย' : song.tap ? 'แตะที่เพลงหนึ่งครั้งนะ' : 'กำลังเตรียมเพลง'; }, always: songTick, bye: closeSong, after(el) { if (song.failed) return; const b = songBar(); el.append(b); moveSong(b); },
   mount(c) {
     this.cv = h('canvas', { class: 'film', 'aria-label': 'ลิงกับหมีนั่งเรือล่องแม่น้ำเจ้าพระยา มีรูปความทรงจำลอยขึ้นมาระหว่างทาง' }); this.wait = h('p', { class: 'filmwait' }, 'กำลังลงเรือ'); c.el.closest('.sheet').classList.add('cinema'); this.bar = songBar(); c.el.classList.toggle('sing', !song.failed); c.el.append(this.cv, this.wait, song.failed ? '' : this.bar); if (!song.failed) moveSong(this.bar);
     this.ready = null; this.S = null; this.video = null; const my = this.run = {}; this.cv.addEventListener('pointerdown', () => { const t = c.t() / 1000; c.set({ hr: [...c.d.hr, { t: +t.toFixed(2), r: c.role }].slice(-8) }); sfx.heart(); if (t > CLIP_AT && this.video?.paused) this.video.play().catch(() => {}); });

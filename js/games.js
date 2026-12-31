@@ -1,12 +1,12 @@
 // Mini-games. Each player only ever writes their own data (slice.g.d) and reads the partner's,
 // so a dropped message or a slow connection can never leave the two screens disagreeing for long.
-import { now, thaiParts } from './clock.js?v=5';
-import { sfx } from './sfx.js?v=5';
-import { img, drawChar, NAME, STATIONS } from './world.js?v=5';
-import { h, doll, MON } from './ui.js?v=5';
-import { quiz } from './quiz.js?v=5';
-import { paint } from './paint.js?v=5';
-import { trip } from './trip.js?v=5';
+import { now, thaiParts } from './clock.js?v=6';
+import { sfx } from './sfx.js?v=6';
+import { img, drawChar, NAME, STATIONS } from './world.js?v=6';
+import { h, doll, MON } from './ui.js?v=6';
+import { quiz } from './quiz.js?v=6';
+import { paint } from './paint.js?v=6';
+import { trip } from './trip.js?v=6';
 
 /* ---------- ลอยโคม ---------- */
 const lantern = {
@@ -77,7 +77,7 @@ export class Games {
     const g = this.me; if (!g) return; const p = this.peer, o = NAME[this.a.other]; this.def.always?.();
     if (g.st === 'lobby') {
       const bd = this.def.board, on = this.a.peer.on; if (this.alone && (!bd || this.def.set)) { this.alone = false; return this.start({ r: g.r + 1, t0: now() + (this.def.lead || 3300), seed: Math.random() * 1e9 | 0, solo: true }); }
-      if (bd) { if (this.asked && this.def.set && !g.ok) { g.ok = 1; this.a.push(); } this.goB.hidden = !!this.asked; } this.pd.classList.toggle('away', !p); this.pd.pose(p ? 'joy' : 'idle'); this.wait.textContent = !on ? `${o}ยังไม่ออนไลน์` : !p ? `ชวน${o}แล้ว รอเดินมา` : p.solo && p.st === 'play' ? `${o}เล่นอยู่ รอจบรอบนี้แป๊บนึง` : p.st === 'end' ? `รอ${o}กดเล่นอีกรอบ` : bd && !g.ok ? (p.ok ? `${o}ขึ้นเรือแล้ว รอคุณอยู่` : this.asked ? 'กำลังเตรียมเพลง' : `${o}มาแล้ว กดขึ้นเรือได้เลย`) : bd && !p.ok ? `รอ${o}กดขึ้นเรือ` : 'พร้อมแล้ว กำลังเริ่ม';
+      if (bd) { if (this.asked && this.def.set && !g.ok) { g.ok = 1; this.a.push(); } this.goB.hidden = !!this.asked; } this.pd.classList.toggle('away', !p); this.pd.pose(p ? 'joy' : 'idle'); this.wait.textContent = !on ? `${o}ยังไม่ออนไลน์` : !p ? `ชวน${o}แล้ว รอเดินมา` : p.solo && p.st === 'play' ? `${o}เล่นอยู่ รอจบรอบนี้แป๊บนึง` : p.st === 'end' ? `รอ${o}กดเล่นอีกรอบ` : bd && !g.ok ? (this.asked ? this.def.why : p.ok ? `${o}ขึ้นเรือแล้ว รอคุณอยู่` : `${o}มาแล้ว กดขึ้นเรือได้เลย`) : bd && !p.ok ? `รอ${o}กดขึ้นเรือ` : 'พร้อมแล้ว กำลังเริ่ม';
       if (p && p.st === 'play' && !p.solo && p.r > g.r) this.start({ r: p.r, t0: this.a.net.toLocal(p.t0), seed: p.seed, solo: false });
       else if (p && p.st === 'lobby' && this.a.role === 'monkey' && (!bd || g.ok && p.ok)) this.start({ r: Math.max(g.r, p.r) + 1, t0: now() + (this.def.lead || 3800), seed: Math.random() * 1e9 | 0, solo: false });
       return;
