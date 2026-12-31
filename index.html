@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ลิงกับหมี เคาน์ดาวน์ 2570</title>
+<meta name="description" content="เคาน์ดาวน์ปีใหม่ริมเจ้าพระยา สำหรับลิงกับหมีที่อยู่ไกลกัน">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2b2a7c">
+<meta property="og:title" content="ลิงกับหมี เคาน์ดาวน์ 2570">
+<meta property="og:description" content="มาเคาน์ดาวน์ด้วยกันที่กรุงเทพ">
+<meta property="og:image" content="assets/share.webp">
+<link rel="icon" href="assets/heart.webp" type="image/webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Mitr:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-label="ฉากกระดาษริมแม่น้ำเจ้าพระยา มีลิงกับหมีเดินอยู่"></canvas>
+
+<div id="hud" hidden>
+  <div id="sign">
+    <div class="board"><p id="signTitle">อีกนานแค่ไหนจะถึงปี 2570</p>
+      <div id="flip"><div><b class="num" id="fh">00</b><span>ชั่วโมง</span></div><div><b class="num" id="fm">00</b><span>นาที</span></div><div><b class="num" id="fs">00</b><span>วินาที</span></div></div>
+    </div>
+    <p id="clock"></p>
+  </div>
+  <div id="who"><span id="dot"></span><span id="whoText"></span><button id="share" class="btn small">ส่งลิงก์</button></div>
+  <button id="mute" class="btn small" aria-pressed="false">เสียง: เปิด</button>
+  <button id="prompt" class="btn hot" hidden></button>
+  <nav id="cards" aria-label="กิจกรรม"></nav>
+  <button id="cardsToggle" class="btn small">กิจกรรม</button>
+  <div id="acts"><button class="btn" data-a="wave">โบกมือ</button><button class="btn" data-a="heart">ส่งหัวใจ</button><button class="btn" data-a="hold" aria-pressed="false">จับมือ</button><button class="btn" data-a="chat">คุย</button><button class="btn" data-a="jump">กระโดด</button></div>
+  <p id="keys">เดิน <b>W A S D</b> หรือ <b>ลูกศร</b><br>กระโดด <b>Space</b> คุย <b>T</b></p>
+  <div id="stick" aria-hidden="true"><i></i></div>
+  <form id="chat" hidden><input maxlength="80" placeholder="พิมพ์แล้วกดส่ง" aria-label="ข้อความ" enterkeyhint="send" autocomplete="off"><button class="btn hot">ส่ง</button></form>
+</div>
+<div class="bubble" id="bubMe" hidden></div><div class="bubble" id="bubPeer" hidden></div>
+
+<section id="panel" hidden></section>
+<div id="note" hidden></div>
+<div id="big" class="num" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+
+<section id="landing">
+  <div class="sheet">
+    <h1>ลิงกับหมี<br>เคาน์ดาวน์ 2570</h1>
+    <p id="landText">อยู่ไกลกันก็ไปเดินริมเจ้าพระยาด้วยกันได้</p>
+    <div id="roles" role="radiogroup" aria-label="เลือกตัวละคร"></div>
+    <button id="go" class="btn hot" disabled>กำลังพับกระดาษ</button>
+  </div>
+</section>
+<noscript>เปิด JavaScript ก่อนนะ เว็บนี้เป็นเกม</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
