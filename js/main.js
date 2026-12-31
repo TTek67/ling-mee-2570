@@ -1,16 +1,19 @@
-import { TARGET, now, thai, thaiParts, pad, syncClock, rehearsal } from './clock.js?v=2';
-import { Net } from './net.js?v=2';
-import { sfx, unlock, toggle, soundOn } from './sfx.js?v=2';
-import { World, STATIONS, NAME, W, YMIN, YMAX, load, loadGames } from './world.js?v=2';
-import { Fireworks } from './fireworks.js?v=2';
-import { Games } from './games.js?v=2';
-import { h, doll } from './ui.js?v=2';
+import { TARGET, now, thai, thaiParts, pad, syncClock, rehearsal } from './clock.js?v=3';
+import { Net } from './net.js?v=3';
+import { sfx, unlock, toggle, soundOn } from './sfx.js?v=3';
+import { World, STATIONS, NAME, W, YMIN, YMAX, load, loadGames } from './world.js?v=3';
+import { Fireworks } from './fireworks.js?v=3';
+import { Games } from './games.js?v=3';
+import { h, doll } from './ui.js?v=3';
+import { Finale } from './finale.js?v=3';
+import { memoryKey, setMemoryKey } from './memory.js?v=3';
 
 const $ = id => document.getElementById(id), rid = (n = 6) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('lm70.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('lm70.' + k, JSON.stringify(v)); } catch {} } };
 const hash = new URLSearchParams(location.hash.slice(1)), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const room = hash.get('r') || store.get('room') || rid(18); store.set('room', room);
-const saved = store.get('save.' + room, {});
+const saved = store.get('save.' + room, {}); setMemoryKey(hash.get('m')); // the key that opens the couple's photos
+addEventListener('hashchange', () => { const q = new URLSearchParams(location.hash.slice(1)), r = q.get('r'); if (setMemoryKey(q.get('m'))) { toast('ปลดล็อกรูปของเราแล้ว'); app.push(); } if (r && r !== room) location.reload(); else if (app.joined) history.replaceState(null, '', location.pathname + location.search); });
 
 const app = {
   role: null, joined: false, slice: { g: null, lan: saved.lan || [], done: saved.done || {}, em: null, hold: 0, say: null, fw: [] }, peer: { on: false, away: false, last: 0, s: { lan: saved.plan || [] } },
@@ -23,12 +26,12 @@ let pushT = 0, last = '', lastFull = 0;
 const keep = () => store.set('save.' + room, { lan: app.slice.lan, done: app.slice.done, plan: app.peer.s.lan || [] });
 const mk = (role, x) => ({ role, x, y: 800, z: 0, vz: 0, dir: role === 'monkey' ? 1 : -1, flip: role === 'monkey' ? 1 : -1, walking: false, pose: null, until: 0, jumps: 0 });
 let me, you, goal = null, near = null, celebrated = false, seenFw = new Set(), hearts = 0, lastShow = -1, warned = new Set();
-const world = new World($('c')), fire = new Fireworks(), games = new Games(app), lamps = new Map(), keys = new Set(), stick = { x: 0, y: 0 };
+const world = new World($('c')), fire = new Fireworks(), games = new Games(app), finale = new Finale($('finale'), $('finaleBack'), calm), lamps = new Map(), keys = new Set(), stick = { x: 0, y: 0 };
 
 /* ---------- online ---------- */
 const pos = () => [Math.round(me.x), Math.round(me.y), me.dir, me.walking ? 1 : 0, me.jumps];
 let leaving = false, goneSid = '', goneAt = -1e9;
-function sendFull() { if (!app.joined || leaving) return; lastFull = performance.now(); net.send('f', app.role, { ...app.slice, pos: pos(), away: document.hidden ? 1 : 0 }); }
+function sendFull() { if (!app.joined || leaving) return; lastFull = performance.now(); net.send('f', app.role, { ...app.slice, mk: memoryKey() || undefined, pos: pos(), away: document.hidden ? 1 : 0 }); }
 const present = {};
 function onMessage(m) {
   present[m.o] = { t: performance.now(), sid: m.i };
@@ -44,13 +47,14 @@ function onMessage(m) {
   if (!was) { p.on = true; toast(`${NAME[app.other]}มาแล้ว!`); sfx.chime(); app.push(); }
   if (m.k === 'p') return place(m.d);
   if (m.k === 'o') return games.onOps(m.d);
-  const old = p.s, s = p.s = m.d; p.away = !!s.away; place(s.pos); if (!was) Object.assign(you, { x: you.tx, y: you.ty });
+  const old = p.s, s = p.s = m.d; p.away = !!s.away; if (s.mk && !memoryKey() && setMemoryKey(s.mk)) toast('ได้กุญแจรูปความทรงจำแล้ว'); place(s.pos); if (!was) Object.assign(you, { x: you.tx, y: you.ty });
   if (s.em && s.em.k !== old.em?.k && (was || now() - s.em.t < 4000)) emote(you, s.em.a);
   if (s.say && s.say.k !== old.say?.k && was) speak('bubPeer', s.say.t);
   if (s.hold && !old.hold && !app.slice.hold) toast(`${NAME[app.other]}ขอจับมือ`, ['จับมือ', () => act('hold')]);
   if (s.g && s.g.id !== old.g?.id && !app.slice.g) { const st = STATIONS.find(x => x.id === s.g.id); if (st) toast(`${NAME[app.other]}ชวน${st.go || st.name}`, ['ไปเลย', () => walkTo(st, true)], 20000); }
   if (JSON.stringify(s.lan) !== JSON.stringify(old.lan)) keep();
-  for (const f of s.fw || []) if (!seenFw.has(f.k)) { seenFw.add(f.k); if (was) setTimeout(() => fire.launch(f.u, f.v, f.c, f.r), f.d || 0); }
+  for (const f of s.fw || []) if (!seenFw.has(f.k)) { seenFw.add(f.k); if (was) setTimeout(() => boom(f), f.d || 0); }
+  if (s.fin && s.fin.k !== old.fin?.k && was && !finale.open) { const t0 = net.toLocal(s.fin.t0); toast(`${NAME[app.other]}ชวนดูพลุใต้ต้นไม้`, ['ไปนั่งด้วย', () => replay(t0)], 20000); }
 }
 function place(a) { if (!a) return; you.tx = a[0]; you.ty = a[1]; you.tdir = a[2]; you.tw = a[3]; if (a[4] > you.jumps && you.jumps >= 0 && you.z === 0 && you.ready) { you.vz = 560; } you.jumps = a[4]; you.ready = true; }
 const net = app.net = new Net(room, onMessage, () => {});
@@ -58,7 +62,7 @@ setInterval(() => { if (!app.joined) return; const s = pos().join(); if (s !== l
 addEventListener('pagehide', () => { if (app.joined) { leaving = true; net.leave(); } }); addEventListener('pageshow', () => { leaving = false; });
 document.addEventListener('visibilitychange', () => sendFull());
 
-const link = () => `${location.origin}${location.pathname}${rehearsal ? location.search : ''}#r=${room}&as=${app.other}`;
+const link = () => `${location.origin}${location.pathname}${rehearsal ? location.search : ''}#r=${room}&as=${app.other}${memoryKey() ? `&m=${memoryKey()}` : ''}`;
 async function share() {
   const url = link(); if (matchMedia('(pointer:coarse)').matches && navigator.share) { try { await navigator.share({ title: 'ลิงกับหมี เคาน์ดาวน์ 2570', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); toast(`คัดลอกลิงก์แล้ว ส่งให้${NAME[app.other]}ได้เลย`); } catch { prompt('คัดลอกลิงก์นี้ส่งให้แฟน', url); }
@@ -66,7 +70,7 @@ async function share() {
 
 /* ---------- small things on screen ---------- */
 function toast(text, action, ms = 5000) { const t = h('div', { class: 'toast' }, h('span', {}, text), action ? h('button', { class: 'btn hot small', onclick: () => { t.remove(); action[1](); } }, action[0]) : null); const box = $('toasts'); while (box.children.length > 2) box.firstChild.remove(); box.append(t); setTimeout(() => t.remove(), action ? Math.max(ms, 12000) : ms); }
-function speak(id, text) { const b = $(id); b.textContent = text; b.hidden = false; clearTimeout(b.t); b.t = setTimeout(() => b.hidden = true, 7500); sfx.pop(); if (id === 'bubPeer' && app.slice.g) toast(`${NAME[app.other]}: ${text}`); }
+function speak(id, text) { const b = $(id); b.textContent = text; b.hidden = false; clearTimeout(b.t); b.t = setTimeout(() => b.hidden = true, 7500); sfx.pop(); if (id === 'bubPeer' && (app.slice.g || finale.open)) toast(`${NAME[app.other]}: ${text}`); }
 function emote(ch, a) { if (a === 'heart') { ch.pose = 'shy'; world.burst('heart', ch.x, ch.y - 240, 9); sfx.heart(); } else if (a === 'wave') { ch.pose = 'wave'; sfx.pop(); } else if (a === 'joy') ch.pose = 'joy'; ch.until = performance.now() + (a === 'joy' ? 6000 : 1900); }
 function act(a) {
   if (a === 'chat') { const f = $('chat'); f.hidden = !f.hidden; if (!f.hidden) f.firstChild.focus(); return; }
@@ -76,16 +80,26 @@ function act(a) {
 }
 function walkTo(st, open) { $('cards').classList.remove('open'); if (app.slice.g) return; app.slice.hold = 0; goal = { x: st.x, y: 800, fast: true, then: open ? () => enter(st) : null }; }
 function enter(st) {
-  if (st.id === 'fire') { if (thai() < TARGET) return toast('ชุดนี้เก็บไว้จุดตอน 00:00 พร้อมกันนะ'); for (let i = 0; i < 6; i++) launch(.12 + Math.random() * .76, .1 + Math.random() * .45, i, 1.2, i * 260); return; }
-  if (TARGET - thai() > 0 && TARGET - thai() < 20000) return toast('ใกล้เที่ยงคืนแล้ว อยู่ด้วยกันตรงนี้ก่อน');
+  if (st.id === 'fire') { if (thai() < TARGET) return toast('ตรงนี้เก็บไว้นั่งดูพลุตอน 00:00 ด้วยกันนะ'); const t0 = now() + 7000; app.slice.fin = { k: rid(), t0 }; app.push(); return replay(t0); }
+  if (TARGET - thai() > 0 && TARGET - thai() < 30000) return toast('ใกล้เที่ยงคืนแล้ว อยู่ด้วยกันตรงนี้ก่อน');
   document.querySelectorAll('.toast .btn').forEach(b => b.parentNode.remove()); app.slice.hold = 0; games.open(st.id);
 }
-function launch(u, v, c, r = 1, d = 0) { const f = { k: rid(), u: +u.toFixed(3), v: +v.toFixed(3), c, r, d }; seenFw.add(f.k); app.slice.fw = [...app.slice.fw, f].slice(-10); setTimeout(() => fire.launch(f.u, f.v, c, r), d); app.push(); }
+function launch(u, v, c, r = 1, d = 0) { const f = { k: rid(), u: +u.toFixed(3), v: +v.toFixed(3), c, r, d }; seenFw.add(f.k); app.slice.fw = [...app.slice.fw, f].slice(-10); setTimeout(() => boom(f), d); app.push(); }
+const boom = f => finale.open ? finale.tap(f) : fire.launch(f.u, f.v, f.c, f.r);
+
+/* ---------- 00:00 under the tree ---------- */
+let seen = !rehearsal && store.get('fin', false), want = null;
+const live = () => (thai() - TARGET) / 1000;
+function replay(t0) { if (finale.failed || finale.open) return; if (app.slice.g) games.close(); goal = null; keys.clear(); want = () => (now() - t0) / 1000; finale.warm(); }
+function showFinale(start) { want = null; $('big').hidden = true; $('chat').hidden = true; $('hud').hidden = true; document.querySelectorAll('.toast').forEach(b => b.remove()); goal = null; keys.clear(); stick.x = stick.y = 0; finale.show(start); }
+function leaveFinale() { finale.hide(); seen = true; if (!rehearsal) store.set('fin', true); $('hud').hidden = false; hud(); }
+$('finaleBack').onclick = () => { leaveFinale(); toast('แตะท้องฟ้าจุดพลุต่อได้เลย'); };
+$('finale').addEventListener('pointerdown', e => { unlock(); if (e.target.closest('button') || finale.start() < 0) return; launch(e.clientX / innerWidth, e.clientY / innerHeight, Math.floor(Math.random() * 7), .7 + Math.random() * .8); });
 
 /* ---------- controls ---------- */
 const MOVE = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 addEventListener('keydown', e => {
-  unlock(); if (!app.joined || e.metaKey || e.ctrlKey || e.altKey) return; if (/INPUT|TEXTAREA/.test(e.target.tagName)) { if (e.code === 'Escape') { e.target.blur(); $('chat').hidden = true; } return; }
+  unlock(); if (finale.open) { if (e.code === 'Escape' && !$('finaleBack').hidden) leaveFinale(); return; } if (!app.joined || e.metaKey || e.ctrlKey || e.altKey) return; if (/INPUT|TEXTAREA/.test(e.target.tagName)) { if (e.code === 'Escape') { e.target.blur(); $('chat').hidden = true; } return; }
   if (app.slice.g) { if (e.code === 'Escape') games.close(); else if (games.key(e.code)) e.preventDefault(); return; }
   if (MOVE[e.code]) { keys.add(e.code); e.preventDefault(); } else if (e.repeat) return; else if (e.code === 'Space') { if (e.target.tagName === 'BUTTON') return; e.preventDefault(); act('jump'); } else if ((e.code === 'KeyE' || e.code === 'Enter' && e.target === document.body) && near) enter(near); else if (e.code === 'KeyT') { e.preventDefault(); act('chat'); }
 });
@@ -102,7 +116,7 @@ $('acts').addEventListener('click', e => { const b = e.target.closest('[data-a]'
 $('chat').addEventListener('submit', e => { e.preventDefault(); const i = e.target.firstElementChild, t = i.value.trim(); if (t) { app.slice.say = { k: rid(), t }; speak('bubMe', t); app.push(); } i.value = ''; i.blur(); e.target.hidden = true; });
 $('mute').onclick = () => { toggle(); paintMute(); }; const paintMute = () => { $('mute').textContent = soundOn() ? 'เสียง: เปิด' : 'เสียง: ปิด'; $('mute').setAttribute('aria-pressed', String(!soundOn())); }; paintMute();
 $('share').onclick = share; $('prompt').onclick = () => { unlock(); if (near) enter(near); $('prompt').blur(); }; $('cardsToggle').onclick = () => $('cards').classList.toggle('open');
-const cards = STATIONS.map(s => { const b = h('button', { class: 'card', title: s.line, onclick: () => { unlock(); walkTo(s, false); b.blur(); } }, h('img', { src: `assets/${s.icon}.webp`, alt: '' }), h('b', { class: 'num' }, s.time), h('span', {}, s.name)); $('cards').append(b); return b; });
+const cards = STATIONS.map(s => { const b = h('button', { class: 'card', title: s.line, onclick: () => { unlock(); walkTo(s, false); b.blur(); } }, h('img', { src: `assets/${s.icon}.webp`, alt: '' }), h('b', { class: 'num' }, s.time), h('span', {}, s.short || s.name)); $('cards').append(b); return b; });
 
 /* ---------- time ---------- */
 const mins = s => { const [a, b] = s.split(':').map(Number); return a * 60 + b || 1440; };
@@ -117,14 +131,21 @@ function hud() {
   const silent = performance.now() - pr.last; if (pr.on && silent > (pr.away ? 30000 : 7000)) { pr.on = false; pr.s = { ...pr.s, g: null, hold: 0 }; toast(`สัญญาณ${o}หายไป กำลังรอต่อใหม่`); }
   $('dot').className = pr.on ? pr.away ? 'away' : 'on' : ''; $('whoText').textContent = !net.up ? 'กำลังเชื่อมต่อ' : pr.on ? pr.away ? `${o}สลับแอปอยู่` : `${o}ออนไลน์` : `${o}ยังไม่มา`; $('share').hidden = pr.on;
   $('acts').querySelector('[data-a=hold]').setAttribute('aria-pressed', String(!!app.slice.hold));
-  if (!post && rem < 60000 && rem > 55000 && !warned.has('min')) { warned.add('min'); toast('อีกหนึ่งนาที มายืนข้างกันไว้'); }
-  if (!post && rem < 20000 && app.slice.g) { games.close(); toast('อีก 20 วินาที กลับมาเคาน์ดาวน์กัน'); }
+  if (!post && rem < 60000 && rem > 55000 && !warned.has('min')) { warned.add('min'); toast('อีกหนึ่งนาที เปิดเสียงไว้ แล้วเตรียมนั่งดูพลุด้วยกัน'); }
+  if (!post && rem < 30000 && app.slice.g) { games.close(); toast('อีก 30 วินาที ไปนั่งใต้ต้นไม้กัน'); }
 }
 function midnight(dt) {
   const rem = TARGET - thai(), big = $('big');
+  if (rem < 300000) finale.fetch();
+  if (!seen && !finale.failed) { // the tree: ready a minute early, shown for the last twenty seconds; anyone who arrives late today gets it from the start
+    if (rem < 70000 && rem > -864e5 && !finale.ready && !want && app.slice.g?.id !== 'boat') { if (rem < -60000) replay(now() + 7000); else finale.warm(); }
+    if (rem < 20000 && rem > -60000 && finale.ready && !finale.open && !want) showFinale(live);
+  }
+  if (want && finale.ready && !finale.open) showFinale(want);
+  if (finale.open) { if (rem <= 0 && !celebrated) { celebrated = true; if (!app.peer.on) app.push(); } if (finale.start() > 12) seen = true; return; }
   if (rem > 0 && rem <= 10000) { const n = Math.ceil(rem / 1000); if (n !== bigN) { bigN = n; big.hidden = false; big.textContent = n; big.classList.remove('hit'); void big.offsetWidth; big.classList.add('hit'); sfx.tick(); } return; }
   if (rem > 0) return; big.hidden = true; const past = -rem;
-  if (!celebrated) { celebrated = true; if (past < 5000) { sfx.bell(); emote(me, 'joy'); emote(you, 'joy'); me.until = you.until = performance.now() + 14000; if (!calm) world.confetti(180); hud(); } }
+  if (!celebrated) { celebrated = true; if (finale.failed) setTimeout(() => { $('note').replaceChildren('ขอให้ปีนี้ เรารักกันมากๆเหมือนปีที่แล้วเลยนะ รักมากนะนิวนิว', h('small', {}, 'Happy New Year 2570')); $('note').hidden = false; }, 6000); if (past < 5000) { sfx.bell(); emote(me, 'joy'); emote(you, 'joy'); me.until = you.until = performance.now() + 14000; if (!calm) world.confetti(180); hud(); } }
   const step = past < 100000 ? 460 : past < 3600e3 ? 3400 : 9000, i = Math.floor(past / step); // same clock, same numbers, same show on both screens
   if (i !== lastShow) { lastShow = i; const r = n => { const x = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); }; fire.launch(.06 + r(1) * .88, .08 + r(2) * .5, Math.floor(r(3) * 5), .5 + r(4), past < 100000 ? i % 2 === 0 : false); if (past < 60000 && i % 12 === 0 && !calm) world.confetti(26); }
 }
@@ -153,10 +174,10 @@ function frame(ms) {
   if (both) { const side = you.x >= me.x ? 1 : -1; if (app.role === 'bear' && !goal && Math.abs(Math.abs(me.x - you.x) - 190) > 12) goal = { x: Math.max(80, Math.min(W - 80, you.x - side * 190)), y: you.y, face: side }; if (!me.walking) me.dir = side; if (!you.walking) you.dir = -side; if (!me.walking && Math.abs(me.x - you.x) < 230 && t - hearts > 1.1) { hearts = t; world.burst('heart', (me.x + you.x) / 2, me.y - 150, 2); } }
   for (const [ch, on] of [[me, app.slice.hold], [you, app.peer.s.hold]]) if (on && !ch.walking && (!ch.pose || ch.pose === 'hold')) { ch.pose = 'hold'; ch.until = performance.now() + 120; }
   near = app.slice.g ? null : STATIONS.map(s => [Math.abs(s.x - me.x), s]).filter(a => a[0] < 165).sort((a, b) => a[0] - b[0])[0]?.[1] || null;
-  const pb = $('prompt'), on = near && !goal && $('chat').hidden && Math.abs(TARGET - thai()) > 20000; pb.hidden = !on; if (on) { const s = near.id === 'fire' && thai() < TARGET ? 'จุดพลุได้ตอน 00:00' : near.id === 'fire' ? 'จุดพลุชุดใหญ่' : near.go || near.name; if (pb.textContent !== s) pb.textContent = s; }
+  const pb = $('prompt'), on = near && !goal && $('chat').hidden && Math.abs(TARGET - thai()) > 30000; pb.hidden = !on; if (on) { const s = near.id === 'fire' && thai() < TARGET ? 'เจอกันตรงนี้ตอน 00:00' : near.go || near.name; if (pb.textContent !== s) pb.textContent = s; }
   lampsSync(); midnight(dt);
   // keep both in frame when they are close
-  world.follow(app.peer.on && Math.abs(me.x - you.x) < world.vw * .72 ? (me.x + you.x) / 2 : me.x, dt); if (ms - hudT > 200) { hudT = ms; hud(); } games.tick();
+  world.follow(app.peer.on && Math.abs(me.x - you.x) < world.vw * .72 ? (me.x + you.x) / 2 : me.x, dt); if (ms - hudT > 200) { hudT = ms; hud(); } games.tick(); if (finale.open) { finale.tick(); if (finale.open) return; $('hud').hidden = false; } if (app.slice.g?.id === 'boat' && app.slice.g.st === 'play') return; // the big scenes cover this one, so it rests
   world.draw(t, dt, { chars: app.peer.on ? [me, you] : [me], fire, lanterns: [...lamps.values()], hot, near: near?.id });
   for (const [id, ch] of [['bubMe', me], ['bubPeer', you]]) { const b = $(id); if (!b.hidden) { const [x, y] = world.toScreen(ch.x, ch.headY); b.style.transform = `translate(${Math.max(8, Math.min(innerWidth - b.offsetWidth - 8, x - b.offsetWidth / 2))}px,${Math.max(8, y - b.offsetHeight - 6)}px)`; } }
 }
@@ -172,4 +193,4 @@ function setRole(r) { app.role = r; net.prepareBye(r); store.set('role.' + room,
 $('go').onclick = () => { unlock(); clearInterval(watch); setRole(choice); app.joined = true; $('landing').hidden = true; $('hud').hidden = false; world.follow(me.x, 1, true); const m = thaiParts().min; hot = STATIONS.filter(s => mins(s.time) <= m).at(-1)?.id || STATIONS[0].id; if (thai() >= TARGET) hot = 'fire'; hud(); sendFull(); sfx.good(); document.activeElement?.blur?.(); };
 net.start().catch(() => toast('เบราว์เซอร์นี้เชื่อมต่อออนไลน์ไม่ได้ ลองเปิดด้วย Chrome หรือ Safari', null, 20000)); syncClock();
 Promise.all([load(p => { $('go').textContent = `กำลังพับกระดาษ ${Math.round(p * 100)}%`; }), document.fonts?.load("700 25px Mali", 'ลิง').catch(() => {})]).then(() => { $('go').disabled = false; $('go').textContent = 'เข้าไปข้างใน'; requestAnimationFrame(frame); loadGames(); }).catch(e => { $('go').textContent = 'โหลดไม่สำเร็จ ลองรีเฟรช'; console.error(e); });
-if (rehearsal) window.__app = { app, world, games, fire, net, get me() { return me; }, get you() { return you; }, walkTo, act, enter };
+if (rehearsal) window.__app = { finale, app, world, games, fire, net, get me() { return me; }, get you() { return you; }, walkTo, act, enter };

@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="th"><meta charset="utf-8"><title>film</title><base href="../">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Mitr:wght@500;600&family=Chonburi&display=block" rel="stylesheet">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style><body><canvas id="c"></canvas>
+<script type="module">
+// Draws any moment of the film or the midnight scene on demand; tools/record.mjs and the tests use it.
+import { Stage } from '../js/stage.js?v=3'; import { setMemoryKey } from '../js/memory.js?v=3';
+const q = new URLSearchParams(location.hash.slice(1)); if (q.get('m')) setMemoryKey(q.get('m'));
+const S = new Stage(document.getElementById('c'), 9e6), scene = await import(`../js/${q.get('s') || 'trip'}.js?v=3`), r = await scene.prepare(S);
+if (r.video) { r.video.pause(); await new Promise(ok => { if (r.video.readyState >= 2) ok(); r.video.onloadeddata = ok; r.video.onerror = ok; setTimeout(ok, 4000); }); }
+window.frame = async t => { S.resize(innerWidth, innerHeight); if (r.video && t >= 125 && q.get('s') !== 'finale') { const v = r.video, want = (t - 125) % v.duration; if (Math.abs(v.currentTime - want) > .01) await new Promise(ok => { v.onseeked = ok; v.currentTime = want; setTimeout(ok, 1500); }); S.add('film', v, true); } scene.draw(S, t, { photos: r.photos }); };
+window.grab = async (t, type = 'image/jpeg', k = .93) => { await frame(t); return new Promise(ok => S.cv.toBlob(async b => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.readAsDataURL(b); }, type, k)); };
+window.ready = { photos: r.photos, video: !!r.video, gl: S.gl.getParameter(S.gl.VERSION), gpu: (e => e ? S.gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : '')(S.gl.getExtension('WEBGL_debug_renderer_info')) }; window.S = S;
+</script></body></html>

@@ -76,7 +76,7 @@ function sala(x, y) { // ศาลาทายใจ
   return `<ellipse cx="${x}" cy="${y}" rx="190" ry="14" fill="#1b2b20" opacity=".28"/>` + piece(`M${x-172},${y}v-30h344v30Z`, '#e3b272', { inner: `<path d="M${x-172},${y-16}h344" stroke="#9b6635" stroke-width="4"/>` }) + post(-140) + post(140) + post(-64) + post(64) +
     piece(`M${x-206},${y-176}Q${x-120},${y-196} ${x-92},${y-262}H${x+92}Q${x+120},${y-196} ${x+206},${y-176}Z`, '#2f8a63', { fold: x, inner: `<path d="M${x-206},${y-182}H${x+206}" stroke="#ffc933" stroke-width="11"/>` }) +
     piece(`M${x-122},${y-254}Q${x-50},${y-278} ${x},${y-350}Q${x+50},${y-278} ${x+122},${y-254}Z`, '#e8703a', { fold: x, inner: `<path d="M${x-122},${y-258}H${x+122}" stroke="#ffc933" stroke-width="9"/>` }) +
-    `<path d="M${x},${y-348}q-8,-20 4,-42" stroke="#ffc933" stroke-width="7" fill="none" stroke-linecap="round"/>` + piece(`M${x-90},${y-168}h180v54h-180Z`, '#fff7e0') + `<text x="${x}" y="${y-130}" font-size="25" text-anchor="middle" fill="#c23d35">This or That</text>` +
+    `<path d="M${x},${y-348}q-8,-20 4,-42" stroke="#ffc933" stroke-width="7" fill="none" stroke-linecap="round"/>` + piece(`M${x-90},${y-168}h180v54h-180Z`, '#fff7e0') + `<text x="${x}" y="${y-130}" font-size="33" text-anchor="middle" fill="#c23d35">ใจตรงกัน</text>` +
     at(x, y - 66, 1.5, heartPiece('#e8483f'));
 }
 const heartPiece = c => piece('M0,22C-34,-2 -26,-26 -11,-24Q-3,-23 0,-14Q3,-23 11,-24C26,-26 34,-2 0,22Z', c, { f: 'cutS', fold: 0, shade: .12 });
