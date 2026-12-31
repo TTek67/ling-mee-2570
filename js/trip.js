@@ -115,7 +115,7 @@ export const trip = {
   how: 'นั่งเรือไปด้วยกัน ไม่ต้องกดอะไรเลย แตะจอเพื่อส่งหัวใจได้ เปิดเสียงด้วยนะ', solo: 'ดูคนเดียวก่อน', lead: 6500, again: 'ดูอีกรอบ', init: () => ({ hr: [] }),
   mount(c) {
     this.cv = h('canvas', { class: 'film', 'aria-label': 'ลิงกับหมีนั่งเรือล่องแม่น้ำเจ้าพระยา มีรูปความทรงจำลอยขึ้นมาระหว่างทาง' }); this.wait = h('p', { class: 'filmwait' }, 'กำลังลงเรือ'); c.el.closest('.sheet').classList.add('cinema'); c.el.append(this.cv, this.wait);
-    this.ready = null; this.S = null; this.video = null; this.stop = null; const my = this.run = {}; this.cv.addEventListener('pointerdown', () => { const t = c.t() / 1000; c.set({ hr: [...c.d.hr, { t: +t.toFixed(2), r: c.role }].slice(-8) }); sfx.heart(); });
+    this.ready = null; this.S = null; this.video = null; this.stop = null; const my = this.run = {}; this.cv.addEventListener('pointerdown', () => { const t = c.t() / 1000; c.set({ hr: [...c.d.hr, { t: +t.toFixed(2), r: c.role }].slice(-8) }); sfx.heart(); if (t > CLIP_AT && this.video?.paused) this.video.play().catch(() => {}); });
     try { this.S = new Stage(this.cv, matchMedia('(pointer:coarse)').matches ? 1.5e6 : 2.6e6); } catch (e) { console.warn(e); this.wait.textContent = 'เครื่องนี้เล่นฉากสามมิติไม่ได้ ลองเปิดด้วย Safari หรือ Chrome รุ่นใหม่'; return; }
     prepare(this.S, p => { if (this.run === my) this.wait.textContent = `กำลังลงเรือ ${Math.round(p * 100)}%`; }).then(r => { if (this.run !== my) return; this.ready = r; this.video = r.video; this.wait.remove(); this.video?.play().then(() => this.video.pause()).catch(() => {}); }).catch(e => { console.warn(e); this.wait.textContent = 'โหลดฉากไม่ครบ ปิดแล้วเข้าใหม่อีกครั้งนะ'; });
   },
@@ -123,7 +123,7 @@ export const trip = {
   tick(c) {
     const S = this.S, t = c.t() / 1000; if (!S || !this.ready || S.lost) { if (t > LEN) c.finish(); return; } S.pace(); S.resize(); if (t >= LEN) return c.finish();
     if (t >= 0 && !this.stop) this.stop = play('trip', () => c.t() / 1000);
-    const v = this.video, vt = t - CLIP_AT; if (v) { if (vt > -.2 && t < LEN) { if (v.paused) v.play().catch(() => {}); const want = Math.max(0, vt) % (v.duration || 30); if (Math.abs(v.currentTime - want) > .6 && !v.seeking) v.currentTime = want; if (v.readyState >= 2) S.add('film', v, true); } else if (!v.paused && t < CLIP_AT - 1) v.pause(); }
+    const v = this.video, vt = t - CLIP_AT; if (v) { if (vt > -.2 && t < LEN) { if (v.paused) v.play().catch(() => {}); const want = Math.max(0, vt) % (v.duration || 30); if (Math.abs(v.currentTime - want) > .6 && !v.seeking) v.currentTime = want; if (!v.watch) { v.watch = true; if (v.requestVideoFrameCallback) { const f = () => { v.fresh = true; v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); } } if (!v.paused && (v.requestVideoFrameCallback ? v.fresh : v.readyState >= 2 && v.currentTime > .05)) { v.fresh = false; S.add('film', v, true); } } else if (!v.paused && t < CLIP_AT - 1) v.pause(); }
     draw(S, Math.max(0, t), { photos: this.ready.photos, hearts: [...c.d.hr, ...(c.p.hr || [])] });
   },
   result(c) { return ['ถึงฝั่งแล้ว', c.solo ? 'รอบหน้าชวนอีกคนมานั่งด้วยกันนะ' : 'ขอบคุณที่นั่งเรือมาด้วยกัน', memoryKey() ? 'ลงไปเดินเล่นต่อ แล้วเจอกันตอนเที่ยงคืน' : 'รูปยังไม่มา ให้อีกฝ่ายเปิดเว็บไว้ด้วย แล้วลองดูอีกรอบ']; },
