@@ -1,5 +1,5 @@
 // Where each sprite touches the ground, so scenes can talk in "stand this here, this big".
-import { paint } from './stage.js?v=6';
+import { paint } from './stage.js?v=7';
 const A = { // width, height, foot x, foot y in art pixels (same numbers as tools/art-trip.js)
   tBridge: [1700, 830, 590, 800], tHall: [560, 640, 280, 625], tMondop: [230, 430, 115, 415], tChedi: [260, 410, 130, 395], tWall: [900, 125, 450, 115], tSpire: [360, 505, 180, 490], tIcon: [850, 280, 425, 265], tTowA: [150, 620, 75, 605], tTowB: [130, 470, 65, 455], tTowC: [170, 380, 85, 365], tMaha: [170, 710, 85, 695],
   tWheel: [660, 660, 330, 330], tLegs: [330, 380, 165, 365], tCab: [60, 70, 30, 26], tShed: [260, 190, 130, 178], tFern1: [640, 250, 320, 214], tFern2: [640, 250, 320, 214], tLotus: [240, 130, 118, 114], tKraB: [420, 220, 210, 205], tKraF: [440, 140, 220, 122], tBulbs: [940, 180, 470, 14], tBird: [110, 60, 55, 32],

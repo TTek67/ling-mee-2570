@@ -1,7 +1,7 @@
 // The couple's own song, played by YouTube's official player. The song itself is never copied into this site, and YouTube asks
 // that its player stays in sight and at least 200 x 200, so it sits in a paper frame that follows an empty slot on the page.
-import { h } from './ui.js?v=6';
-import { soundOn } from './sfx.js?v=6';
+import { h } from './ui.js?v=7';
+import { soundOn } from './sfx.js?v=7';
 const ID = 'y0fPnp7I3E0', LONG = 148; // seconds
 let box, tip, yp = null, slot = null, st = -1, want = false, going = false, seekAt = 0, off = 0, askedAt = 0, heard = null, held = false, lastOn = 0, tries = 0, lastAt = 0;
 export const song = { ready: false, primed: false, failed: false, tap: false, ad: false, get at() { try { return yp?.getCurrentTime?.() || 0; } catch { return 0; } }, get state() { return st; } };

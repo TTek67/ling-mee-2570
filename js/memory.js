@@ -1,11 +1,16 @@
 // The couple's own photos. They sit in a public repo, so they are locked files (see tools/seal.mjs); the key arrives in the
 // link (#m=...) and is handed to the partner over the encrypted room, never to a server.
-import { paint } from './stage.js?v=6';
+import { paint } from './stage.js?v=7';
 const COUNT = 16, CLIP = 16, POSTER = 17, SLOT = 'lm70.m';
 let raw = null, key = null, cache = new Map();
 try { raw = localStorage.getItem(SLOT); } catch {}
 export const memoryKey = () => raw;
 export function setMemoryKey(k) { if (!k || k === raw || !/^[\w-]{22}$/.test(k)) return false; raw = k; key = null; cache = new Map(); try { localStorage.setItem(SLOT, k); } catch {} return true; }
+export async function tryKey(text) { // the unlock link, or the key alone; kept only if it really opens a photo
+  const k = /[#&]m=([\w-]{22})(?![\w-])/.exec(text)?.[1] || /^\s*([\w-]{22})\s*$/.exec(text)?.[1]; if (!k) return 'bad'; const r = await fetch('assets/m/00.bin').catch(() => null); if (!r?.ok) return 'net'; const b = await r.arrayBuffer();
+  try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, await crypto.subtle.importKey('raw', Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']), b.slice(12)); } catch { return 'bad'; }
+  setMemoryKey(k); return 'ok';
+}
 async function open(i, type) {
   if (!raw) return null; if (cache.has(i)) return cache.get(i);
   const job = (async () => {

@@ -1,4 +1,4 @@
-import { thaiParts } from './clock.js?v=6';
+import { thaiParts } from './clock.js?v=7';
 export const W = 3200, WB = 2600, H = 1080, YMIN = 768, YMAX = 836;
 export const STATIONS = [
   { id: 'paint', x: 2020, time: '18:00', name: 'ระบายสีตุ๊กตา', icon: 'icoPaint', line: 'ลงสีตุ๊กตาปูนปั้นตัวเดียวกันสดๆ' },
@@ -17,7 +17,7 @@ const LATER = ['fig0', 'fig1', 'fig2'].flatMap(n => [n, n + 'l', n + 'm']); // f
 export const loadGames = () => load(() => {}, LATER).catch(() => setTimeout(loadGames, 3000));
 export function load(onProgress, names = [...LAYERS.flatMap(n => [`${n}-day`, `${n}-night`]), ...SPRITES]) {
   let k = 0;
-  return Promise.all(names.map(n => new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[n] = i; onProgress(++k / names.length); ok(); }; i.onerror = () => no(new Error('โหลดภาพไม่สำเร็จ: ' + n)); i.src = `assets/${n}.webp${n.startsWith('ground') ? '?v=6' : ''}`; })));
+  return Promise.all(names.map(n => new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[n] = i; onProgress(++k / names.length); ok(); }; i.onerror = () => no(new Error('โหลดภาพไม่สำเร็จ: ' + n)); i.src = `assets/${n}.webp${n.startsWith('ground') ? '?v=7' : ''}`; })));
 }
 const smooth = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export function nightness() { const m = thaiParts().min; return m > 720 ? smooth(1070, 1130, m) : 1 - smooth(350, 400, m); } // dusk 17:50-18:50, dawn 05:50-06:40

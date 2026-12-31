@@ -1,10 +1,10 @@
 // Midnight. The two of them sit under the tree, the numbers fall away, and the sky opens.
 // draw(stage, t): t is seconds from 00:00 (negative before it), so the same show runs on both screens.
-import { sfx } from './sfx.js?v=6';
-import { play, warm as warmMusic } from './music.js?v=6';
-import { Stage, sm, mix, mix3, rgb, spring, hash, clamp } from './stage.js?v=6';
-import { put, pair, words, digit, letter, HAND } from './cards.js?v=6';
-import { print, prints } from './memory.js?v=6';
+import { sfx } from './sfx.js?v=7';
+import { play, warm as warmMusic } from './music.js?v=7';
+import { Stage, sm, mix, mix3, rgb, spring, hash, clamp } from './stage.js?v=7';
+import { put, pair, words, digit, letter, HAND } from './cards.js?v=7';
+import { print, prints } from './memory.js?v=7';
 
 export const SPRITES = ['tBridge', 'tHall', 'tMondop', 'tChedi', 'tWall', 'tSpire', 'tIcon', 'tTowA', 'tTowB', 'tTowC', 'tMaha', 'tWheel', 'tLegs', 'tShed', 'tFern1', 'tFern2', 'tKraB', 'tKraF', 'mBody', 'bBody', 'mTail', 'mArm', 'mHead', 'mLook', 'bHead', 'bLook', 'tTrunk', 'tLeaf1', 'tLeaf2', 'tHill', 'tGift', 'gHill', 'lantern', 'heart', 'cloudA-day'];
 const LINES = ['ขอให้ปีนี้ เรารักกันมากๆ', 'เหมือนปีที่แล้วเลยนะ', 'รักมากนะนิวนิว'], TITLE = 'Happy New Year', HANG = [0, 13, 15, 14, 3], WY = -3.2;
