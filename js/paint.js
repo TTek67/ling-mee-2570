@@ -1,10 +1,10 @@
 // Two people painting one plaster figure. Every brush movement is a small numbered "op"; each side keeps
 // both people's ops, tells the other how many it has, and re-sends whatever is missing. The picture is
 // always drawn in timestamp order, so both screens end up with the same figure whatever the network did.
-import { now, thaiParts } from './clock.js?v=7';
-import { sfx } from './sfx.js?v=7';
-import { img, NAME, COLOR } from './world.js?v=7';
-import { h, MON } from './ui.js?v=7';
+import { now, thaiParts } from './clock.js?v=8';
+import { sfx } from './sfx.js?v=8';
+import { img, NAME, COLOR } from './world.js?v=8';
+import { h, MON } from './ui.js?v=8';
 
 const U = 720, K = 1.25, S = U * K, ROLES = ['monkey', 'bear'], BRUSH = 0, FILL = 1, UNDO = 2, GLIT = 3;
 const FIG = ['ลิงกับหมี', 'ช้างน้อย', 'แมวกวัก'], SIZE = [13, 28, 54];

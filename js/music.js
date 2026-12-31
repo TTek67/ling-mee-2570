@@ -1,5 +1,5 @@
 // Plays a scene's music in step with a shared clock (seconds), so both screens hear the same bar.
-import { audio, unlock } from './sfx.js?v=7';
+import { audio, unlock } from './sfx.js?v=8';
 const store = new Map();
 const get = name => { if (!store.has(name)) { const p = fetch(`assets/${name}.mp3`).then(r => { if (!r.ok) throw new Error('music'); return r.arrayBuffer(); }); store.set(name, p); p.catch(() => store.delete(name)); } return store.get(name); };
 export const warm = name => { get(name).catch(() => {}); };

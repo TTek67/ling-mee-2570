@@ -1,6 +1,6 @@
 // Two browsers, no server of our own. Messages go through public MQTT relays, sealed with a key
 // that only exists in the invite link, so the relays carry nothing readable.
-import { now } from './clock.js?v=7';
+import { now } from './clock.js?v=8';
 const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const enc = new TextEncoder(), dec = new TextDecoder();
 const str = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };

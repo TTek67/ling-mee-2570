@@ -1,12 +1,12 @@
 // Mini-games. Each player only ever writes their own data (slice.g.d) and reads the partner's,
 // so a dropped message or a slow connection can never leave the two screens disagreeing for long.
-import { now, thaiParts } from './clock.js?v=7';
-import { sfx } from './sfx.js?v=7';
-import { img, drawChar, NAME, STATIONS } from './world.js?v=7';
-import { h, doll, MON } from './ui.js?v=7';
-import { quiz } from './quiz.js?v=7';
-import { paint } from './paint.js?v=7';
-import { trip } from './trip.js?v=7';
+import { now, thaiParts } from './clock.js?v=8';
+import { sfx } from './sfx.js?v=8';
+import { img, drawChar, NAME, STATIONS } from './world.js?v=8';
+import { h, doll, MON } from './ui.js?v=8';
+import { quiz } from './quiz.js?v=8';
+import { paint } from './paint.js?v=8';
+import { trip } from './trip.js?v=8';
 
 /* ---------- ลอยโคม ---------- */
 const lantern = {
